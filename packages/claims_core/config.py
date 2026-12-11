@@ -74,6 +74,15 @@ class Settings(BaseSettings):
     worker_poll_seconds: float = 2.0
     writeback_reconcile_grace_seconds: float = 5.0
 
+    # identity-authz
+    session_secret: str = ""
+    session_cookie_secure: bool = False
+    entra_authority_host: str = "https://login.microsoftonline.com"
+    entra_issuer_host: str = "https://login.microsoftonline.com"
+    drilldown_grant_minutes: int = 60
+    max_grant_minutes: int = 480
+    widget_correlation_ttl_seconds: int = 3600
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]
