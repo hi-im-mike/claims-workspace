@@ -25,5 +25,6 @@ Numbered, never deleted. A reversal is a new ADR that supersedes the old one. `p
 | [0019](0019-own-card-tokens-css.md) | Own `card-tokens.css` with Fluent token names | proposed |
 | [0020](0020-parallel-milestones-preassigned-migrations.md) | Parallel milestones with pre-assigned migration IDs | accepted |
 | [0021](0021-vendor-pinned-fde-skills.md) | Vendor pinned FDE skills with attribution | accepted |
+| [0022](0022-card-stream-tails-the-outbox.md) | Card stream tails the outbox; card views projected on read | accepted |
 
 ADRs 0003–0019 record section 12 of the agent orchestration design (resolved decisions 1–10 and deferred decisions 1–7, Dec 10, 2026). That design document is kept outside this repo; these ADRs are the in-repo record.

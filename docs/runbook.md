@@ -20,7 +20,8 @@ docker compose up -d --build postgres rabbitmq mailpit legacy-sim migrate rules 
 
 | URL | What |
 | --- | --- |
-| http://localhost:8080 | Web (demo today, workbench later) |
+| http://localhost:8080 | Workbench (sign in with a dev persona); the proposal and demo are at `/demo.html` |
+| http://localhost:8090/healthz | Widget origin: card widgets load from here, never from the API or workbench origin |
 | http://localhost:8000/docs | API docs |
 | http://localhost:15672 | RabbitMQ management (`claims` / `claims`, local only) |
 | http://localhost:8025 | Mailpit |
@@ -62,6 +63,17 @@ Dead letters land in `<consumer>.dlq` queues. Inspect headers only (`x-death`, r
 | `make clock AS_OF=2026-06-12` | Move the demo clock |
 
 Watch progress with `curl -fsS localhost:8000/api/events/recent` or inspect one claim with `curl -fsS localhost:8000/api/admin/claims/FL-10428/workflow-state` (demo-only endpoint; it returns fact quotes, so don't paste the output anywhere).
+
+## Use the workbench
+
+Open http://localhost:8080 and pick a persona. Jordan Lee (adjuster) owns FL-10428, so `make reset` then `make scenario-continuous` gives a review to work: the queue shows each claim with an inline card, and opening a claim shows the same card fullscreen with Overview, Evidence and Note tabs. Confirm the facts on Evidence, edit the note if needed, then **Approve note**; the card confirms in place, and the write-back receipt arrives live. The theme menu switches light and dark; cards follow it.
+
+| Symptom | Check |
+| --- | --- |
+| Card shows "This card didn't finish loading" | `widgets` is up (`curl -fsS localhost:8090/healthz`) and `WIDGET_ORIGIN` is the URL the browser can reach |
+| Card shows "Live updates paused" | The SSE stream dropped. nginx must not buffer `/api/cards/*/stream` (see `docker/nginx.conf`); **Refresh** pulls the view meanwhile |
+| Widget is blank and the browser console reports `frame-ancestors` | Add the page's origin to `WIDGET_FRAME_ANCESTORS` |
+| `make cards-lint` reports `runtime_stale` | You edited `product-lines/_shared/widgets/runtime/*`; run `make widgets` to inline it into the templates |
 
 ## Tests
 

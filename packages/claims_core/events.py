@@ -30,6 +30,7 @@ CHECKPOINT_RESOLVED = "checkpoint.resolved"
 RULE_PACK_PUBLISHED = "rule_pack.published"
 CLAIM_REASSIGNED = "claim.reassigned"
 CLAIM_ACCESS_GRANTED = "claim.access.granted"
+REVIEW_EVIDENCE_REQUESTED = "review.evidence.requested"
 
 CATALOG = [
     LEGACY_CLAIM_CREATED, LEGACY_DOCUMENT_ADDED, DOCUMENT_INDEXED, REVIEW_FACT_PROPOSED,
@@ -38,6 +39,7 @@ CATALOG = [
     SCORECARD_SNAPSHOT_PUBLISHED, INTAKE_ITEM_RECEIVED, INTAKE_ITEM_CLASSIFIED, REVIEW_FACT_CONFIRMED,
     CHECKPOINT_OPENED, CHECKPOINT_RESOLVED, RULE_PACK_PUBLISHED,
     CLAIM_REASSIGNED, CLAIM_ACCESS_GRANTED,
+    REVIEW_EVIDENCE_REQUESTED,
 ]
 
 APPEND_CLAIM_NOTE = "append_claim_note"
@@ -57,6 +59,8 @@ REFERENCE_KEYS = {
     "confidence", "attachment_count", "routed_to",
     # rules authoring
     "effective_from", "effective_to", "changeset_id",
+    # workbench UI
+    "followup_id", "need",
 }
 
 

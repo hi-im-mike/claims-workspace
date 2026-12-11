@@ -30,7 +30,7 @@ widget:
   layout: list
   display_modes: [inline, fullscreen]
   actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
-            review.edit_fact, review.request_evidence, review.approve_note]
+            review.edit_fact, review.request_evidence, review.edit_draft, review.approve_note]
   primary_actions:
     inline: [review.approve_note, card.expand]
     fullscreen: [review.approve_note, review.request_evidence]
@@ -39,6 +39,7 @@ widget:
     review.approve_note: [adjuster, supervisor]
     review.confirm_fact: [adjuster, supervisor]
     review.edit_fact: [adjuster, supervisor]
+    review.edit_draft: [adjuster]
     review.request_evidence: [adjuster, supervisor]
   security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}
   audiences:

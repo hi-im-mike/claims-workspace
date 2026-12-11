@@ -33,7 +33,8 @@ Every producer writes its state change and its event in one transaction (`claims
 | `worker-indexer` | `services/workers/indexer.py` | OCR (Tesseract), chunking, embeddings, claim- and client-scoped storage |
 | `worker-extractor` | `services/workers/extractor.py` | Facts only from the workflow's fact list, each quoting the cited page (`claims_core/evidence.py`) |
 | `worker-orchestrator` | `services/workers/orchestrator.py` | Facts → card mapper → rules → provisional obligation → review |
-| `web` | `web/` via nginx | Proposal page and clickable demo today; the workbench UI later |
+| `web` | `web/` via nginx | Workbench UI (`index.html`, `app.js`, `card-host.js`): sign-in, queue with inline cards, claim panel with the fullscreen card, intake, scorecard; the proposal and demo at `demo.html` |
+| `widgets` | `services/workbench_api/widget_origin.py` | Dedicated widget origin: serves card templates with per-card CSP and `frame-ancestors` (plan 6.4) |
 | `worker-writeback`, `intake`, `etl`, `shadow-scoring`, `evals` | — | *planned*; see `05-delivery-plan.md` |
 
 ## Persistence

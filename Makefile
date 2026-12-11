@@ -3,7 +3,7 @@ API ?= http://localhost:8000
 
 .PHONY: up down logs ps build migrate test unit evals reset scenario-continuous scenario-delayed \
         scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock \
-        cards-lint shadow-score metabase-setup scorecard
+        cards-lint widgets shadow-score metabase-setup scorecard
 
 up:            ## Build and start the whole stack
 	$(COMPOSE) up -d --build
@@ -30,6 +30,9 @@ unit:          ## Unit tests (platform + rules) inside containers
 
 cards-lint:    ## Card schema, layering, UX and widget-template lint for every product line
 	$(COMPOSE) run --rm --no-deps api python -m claims_core.card_lint
+
+widgets:       ## Inline card-runtime.js and card-tokens.css into every widget template (after editing either)
+	$(COMPOSE) run --rm --no-deps -v $(CURDIR)/product-lines:/app/product-lines api python -m claims_core.widget_build
 
 evals:         ## Release evals against the running stack
 	$(COMPOSE) --profile test run --rm evals
