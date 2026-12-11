@@ -1,6 +1,11 @@
 ---
 name: fl-first-payment-review
+version: 1
 description: Florida workers' compensation first-payment review under Fla. Stat. § 440.20(2)(a) and § 440.12(1). Use when a new work-status document arrives on a Florida lost-time claim.
+task: draft_note
+tier: medium
+tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+output_schema: _shared/schemas/draft_note.output.json
 ---
 
 # Florida first-payment review

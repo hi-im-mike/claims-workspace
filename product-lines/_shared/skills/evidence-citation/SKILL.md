@@ -1,6 +1,11 @@
 ---
 name: evidence-citation
+version: 1
 description: How every product line cites evidence. Use whenever proposing facts or drafting notes from claim documents.
+task: extract_facts
+tier: medium
+tools: [list_documents, search_claim_evidence]
+output_schema: _shared/schemas/extract_facts.output.json
 ---
 
 # Evidence and citation

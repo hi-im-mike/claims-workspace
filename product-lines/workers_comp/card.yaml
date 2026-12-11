@@ -4,20 +4,11 @@ tagline: Lost-time claims and statutory payment clocks
 accent: "#006e61"
 status: live
 default_workflow: first_payment
+workflows: [first_payment]
 intake_keywords: [work status, injury, injured, clinic, off work, workers comp, workers' compensation, employer report, wage statement, return to work]
 rule_packs: [fl-first-payment]
-workflows:
-  - id: first_payment
-    name: First-payment review
-    description: Verify disability evidence and calculate the first installment deadline.
-    prompt: draft_note
-    skills: [fl-first-payment-review, evidence-citation]
-    tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
-    facts:
-      - {name: injury_date, type: date, description: Date of the work injury}
-      - {name: notice_date, type: date, description: Date the employer was notified of the injury}
-      - {name: disability_start_date, type: date, description: First day the worker was off work because of the injury}
-      - {name: disability_continuous, type: boolean, description: Whether the worker has been off work every day since disability began}
-      - {name: disability_verified_through, type: date, description: Latest date a provider confirms the worker is off work}
-      - {name: off_work, type: boolean, description: Current work status is off work}
-      - {name: employer_payroll_on_file, type: boolean, description: Employer wage statement with average weekly wage received}
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}

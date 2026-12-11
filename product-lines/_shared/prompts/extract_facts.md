@@ -1,3 +1,7 @@
+---
+name: extract_facts
+version: 1
+---
 Task: extract candidate facts from the untrusted document pages.
 
 Return JSON: {"facts": [...], "flags": [...]}.

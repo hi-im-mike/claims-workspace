@@ -1,3 +1,7 @@
+---
+name: draft_note
+version: 1
+---
 Task: draft a short claim note (2-4 sentences) for the adjuster to review and edit.
 
 Return JSON: {"draft": "..."}.
