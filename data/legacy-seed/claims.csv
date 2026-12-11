@@ -1,0 +1,10 @@
+CLM_NO,LOB_CD,CLNT_ID,CLMNT_NM,ST_CD,CNTY_NM,CITY_NM,LOSS_DT,NOTICE_DT,STAT_CD,ADJ_NM,TEAM_NM,VER_NO,LOSS_DESC,UPD_TS
+FL-10428,WC,client-sunbelt,Elena Rivera,FL,Hillsborough,Tampa,06/01/2026,2026-06-01,ACC,Jordan Lee,Southeast,6,Forklift ran over right foot at warehouse,2026-06-08 16:10:00
+FL-10435,WC,client-sunbelt,Marcus Cole,FL,Orange,Orlando,2026-06-04,06/04/2026,REV,Jordan Lee,Southeast,3,Fall from loading dock,2026-06-08 11:02:00
+GA-10441,WC,client-harbor,Taylor Brooks,GA,Chatham,Savannah,20260605,2026-06-05,REV,Avery Chen,Southeast,2,Shoulder strain lifting cartons,2026-06-07 09:45:00
+PR-20001,PROP,client-sunbelt,Dana Whitfield,FL,Miami-Dade,Miami,2026-06-02,2026-06-03,OPN,Jordan Lee,Southeast,2,Wind damage to roof and interior water intrusion,2026-06-05 14:20:00
+BR-30001,BLDR,client-sunbelt,Coastline Builders LLC,FL,Orange,Orlando,05/28/2026,2026-05-29,OPN,Jordan Lee,Southeast,2,Theft of copper wiring from site under construction,2026-06-04 10:00:00
+HW-40001,HWAR,client-harbor,Priya Raman,GA,Fulton,Atlanta,2026-06-06,2026-06-06,OPN,Avery Chen,Southeast,1,HVAC compressor failure,2026-06-06 12:30:00
+FD-50001,FLD,client-sunbelt,Luis Ortega,TX,Harris,Houston,2026-05-30,2026-06-01,OPN,Jordan Lee,Gulf,1,Rising water entered ground floor,2026-06-01 15:45:00
+BB-60001,BAIL,client-sunbelt,Hillsborough Bail Agency,FL,Hillsborough,Tampa,2026-06-03,2026-06-03,OPN,Jordan Lee,Southeast,1,Defendant failed to appear; bond forfeiture notice,2026-06-03 17:05:00
+FS-70001,FINS,client-harbor,Grace Okafor,NC,Mecklenburg,Charlotte,2026-06-01,2026-06-02,OPN,Avery Chen,Southeast,1,Credit protection claim after involuntary unemployment,2026-06-02 08:15:00
