@@ -95,6 +95,16 @@ class Settings(BaseSettings):
     metabase_admin_email: str = "admin@claims.local"
     metabase_admin_password: str = "warehouse-admin-1"
 
+    # --- intake gateway ---
+    imap_port: int = 993
+    gmail_backfill: int = 50
+    graph_tenant_id: str = ""
+    graph_client_id: str = ""
+    graph_client_secret: str = ""
+    graph_mail_folder: str = "inbox"
+    graph_mail_since: str = ""
+    intake_min_confidence: float = 0.6
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]
