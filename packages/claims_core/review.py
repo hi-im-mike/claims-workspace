@@ -64,7 +64,7 @@ def require_card_action(claim: Claim, principal: Principal, action: str, audienc
     """The resolved card must offer `action` to this audience and, if it lists roles for it, to this role.
     Card checks narrow authz; they never widen it (approval still needs authz.can_approve)."""
     describe = getattr(cards, "describe", None)
-    resolved = workflow.resolved_card(claim, cards.get_workflow(claim.product_line).id) if describe else None
+    resolved = workflow.resolved_card(claim, workflow.card_workflow(claim).id) if describe else None
     if resolved is None:
         return
     desc = describe(resolved, audience)

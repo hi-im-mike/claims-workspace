@@ -150,3 +150,27 @@ def test_reassignment_voids_pending_approvals_but_not_in_flight_writes(fake):
     with tx() as conn:
         assert review.void_for_reassignment(conn, other.claim_id, actor="test") == 0
     assert _op(in_flight["operation_id"])["status"] == "in_flight"
+
+
+def test_mapper_missing_inputs_become_needs():
+    result = workflow.with_missing_needs({"needs": ["disability_through_2026-06-12"], "blockers": []},
+                                         ["balance", "disability_through_2026-06-12"])
+    assert result["needs"] == ["disability_through_2026-06-12", "balance"]
+    assert workflow.with_missing_needs({"needs": []}, [])["needs"] == []
+
+
+def test_card_workflow_passes_jurisdiction_when_supported(monkeypatch):
+    from claims_core import cards
+
+    seen = {}
+
+    def get_workflow(product_line, workflow_id=None, jurisdiction=None):
+        seen["jurisdiction"] = jurisdiction
+        return "wf"
+
+    monkeypatch.setattr(cards, "get_workflow", get_workflow)
+    claim = Claim(claim_id="T-1", product_line="workers_comp", client_id="c", claimant="x",
+                  jurisdiction=Jurisdiction(state="FL", county="Hillsborough"), status="open", adjuster="a",
+                  team="t", claim_version=1)
+    assert workflow.card_workflow(claim) == "wf"
+    assert seen["jurisdiction"] == {"state": "FL", "county": "Hillsborough", "city": None}

@@ -17,6 +17,7 @@ hash(task, tier, deployment, messages), so retries never re-bill or change a dra
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import uuid
 from datetime import datetime, time, timezone
@@ -93,6 +94,19 @@ def flags_for(conn: Connection, claim_id: str) -> list[dict[str, Any]]:
 
 
 # --- runs ----------------------------------------------------------------------------------------
+
+def _jurisdiction_kwargs(fn: Any, claim: Claim) -> dict[str, Any]:
+    return {"jurisdiction": claim.jurisdiction.model_dump()} if "jurisdiction" in inspect.signature(fn).parameters else {}
+
+
+def card_workflow(claim: Claim, workflow_id: str | None = None) -> cards.Workflow:
+    """The claim's workflow with state/county/city overlays applied when the card contract supports them."""
+    return cards.get_workflow(claim.product_line, workflow_id, **_jurisdiction_kwargs(cards.get_workflow, claim))
+
+
+def card_context(claim: Claim, workflow_id: str | None = None) -> dict[str, Any]:
+    return cards.workflow_context(claim.product_line, workflow_id, **_jurisdiction_kwargs(cards.workflow_context, claim))
+
 
 def resolved_card(claim: Claim, workflow_id: str) -> Any | None:
     """The resolved card (cards.resolve, product-lines contract), or None before that contract is present."""
@@ -283,7 +297,7 @@ def step_token(conn: Connection, run: dict[str, Any], claim: Claim, step_id: str
     Returns the token and a reference safe to store: allowed tools and jti, never the token itself."""
     resolved = resolved_card(claim, run["workflow_id"])
     step = next((st for st in getattr(resolved.card, "steps", []) if st.id == step_id), None) if resolved else None
-    ceiling = cards.get_workflow(claim.product_line, run["workflow_id"]).tools
+    ceiling = card_workflow(claim, run["workflow_id"]).tools
     tools = list(getattr(step, "tools", None) or ceiling)
     if hasattr(run_tokens, "mint_for_step"):
         token = run_tokens.mint_for_step(conn, claim=claim, run_id=run["run_id"], step_id=step_id, tools=tools,
@@ -341,6 +355,12 @@ def _due(result: dict[str, Any]) -> str | None:
     return next((v for k, v in result.items() if k.endswith(("_due", "_deadline")) and v), None)
 
 
+def with_missing_needs(result: dict[str, Any], missing: list[str]) -> dict[str, Any]:
+    """Required mapper inputs with no value are evidence the claim still needs, alongside the engine's needs."""
+    needs = list(result.get("needs") or [])
+    return {**result, "needs": needs + [m for m in missing if m not in needs]}
+
+
 def _calculate(conn: Connection, run: dict[str, Any], claim: Claim, wf_id: str, mapped: dict[str, Any]) -> dict[str, Any]:
     inputs = mapped["inputs"]
     key_inputs = {"inputs": inputs, "provisional": mapped["provisional"], "as_of": clock.today(),
@@ -356,7 +376,7 @@ def _calculate(conn: Connection, run: dict[str, Any], claim: Claim, wf_id: str, 
             return row
     evaluation = factory.rules().evaluate(product_line=claim.product_line, jurisdiction=claim.jurisdiction.model_dump(),
                                           workflow=wf_id, facts=inputs, as_of=clock.today())
-    result = evaluation["result"]
+    result = with_missing_needs(evaluation["result"], mapped["missing"])
     obligation_id = f"obl-{uuid.uuid4().hex[:12]}"
     execute(conn, "update obligations set superseded_at = now() where claim_id = :c and superseded_at is null", c=claim.claim_id)
     execute(conn, """
@@ -389,7 +409,7 @@ def _calculate(conn: Connection, run: dict[str, Any], claim: Claim, wf_id: str, 
 def _draft_review(conn: Connection, run: dict[str, Any], claim: Claim, wf_id: str, obligation: dict[str, Any],
                   facts: list[dict[str, Any]], conflicts: list[dict[str, Any]], reason: str) -> dict[str, Any] | None:
     subject = f"claim/{claim.claim_id}"
-    wf_ctx = cards.workflow_context(claim.product_line, wf_id)
+    wf_ctx = card_context(claim, wf_id)
     messages, context = _draft_messages(claim, wf_ctx, obligation["result"], facts)
     key_inputs = {"obligation": obligation["result"], "facts": context["facts"]}
     key = step_key(run, "draft_note", key_inputs)
@@ -511,7 +531,7 @@ def advance(conn: Connection, claim_id: str, *, trigger: str, workflow_id: str |
     """Advance the claim's active run for one trigger event. Returns the run, or None if no card applies."""
     claim = factory.legacy().get_claim(claim_id)
     try:
-        wf = cards.get_workflow(claim.product_line, workflow_id)
+        wf = card_workflow(claim, workflow_id)
     except KeyError:
         return None
     lock(conn, claim_id, wf.id)
