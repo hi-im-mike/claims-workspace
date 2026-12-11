@@ -7,10 +7,12 @@ from claims_core.authz import Forbidden
 from claims_core.logging import configure
 from claims_core.ports import LegacyError, LegacyUnavailable
 
-from .routes import admin, events, health
+from . import mcp_server
+from .routes import admin, events, health, tools
 
 configure("api")
 app = FastAPI(title="Claims Workbench API", version="0.1.0")
+app.mount("/mcp", mcp_server.app)
 
 
 @app.exception_handler(Forbidden)
@@ -28,5 +30,5 @@ def legacy_error(_: Request, exc: LegacyError) -> JSONResponse:
     return JSONResponse({"error": "legacy_error", "code": str(exc)}, status_code=502)
 
 
-for module in (health, events, admin):
+for module in (health, events, admin, tools):
     app.include_router(module.router)

@@ -41,7 +41,7 @@ def has_grant(conn: Connection, principal: Principal, claim_id: str) -> bool:
 
 
 def can_access_claim(conn: Connection, principal: Principal, claim: Claim) -> bool:
-    if claim.client_id not in principal.client_ids:
+    if claim.client_id not in principal.client_ids and "*" not in principal.client_ids:
         return False
     if principal.product_lines and claim.product_line not in principal.product_lines:
         return False
@@ -53,7 +53,7 @@ def can_access_claim(conn: Connection, principal: Principal, claim: Claim) -> bo
     if role in (Role.DEPARTMENT_HEAD, Role.COMPLIANCE):
         return has_grant(conn, principal, claim.claim_id) or role == Role.COMPLIANCE
     if role == Role.SERVICE:
-        return True
+        return "*" in principal.grants or claim.claim_id in principal.grants
     return False
 
 
@@ -72,7 +72,7 @@ def can_approve(conn: Connection, principal: Principal, claim: Claim) -> bool:
 
 
 SERVICE_PRINCIPAL = Principal(
-    subject="svc:workflow", name="workflow-service", role=Role.SERVICE, client_ids=["*"],
+    subject="svc:workflow", name="workflow-service", role=Role.SERVICE, client_ids=["*"], grants=["*"],
 )
 
 
