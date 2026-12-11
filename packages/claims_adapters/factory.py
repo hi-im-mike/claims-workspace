@@ -24,7 +24,7 @@ def legacy() -> LegacyClaimsPort:
 @lru_cache
 def chat_model() -> ChatModelPort:
     s = get_settings()
-    if s.ai_provider == "foundry" and s.foundry_endpoint and s.foundry_chat_deployment:
+    if s.ai_provider == "foundry" and s.foundry_endpoint:
         from .ai.foundry import FoundryChat
         return FoundryChat(s)
     from .ai.offline import OfflineChat

@@ -81,15 +81,19 @@ class ChatMessage(BaseModel):
     content: str
 
 
+Tier = str  # "small" | "medium" | "large"; the gateway maps tiers to Foundry deployments
+
+
 class ChatModelPort(ABC):
     @abstractmethod
     def complete(
-        self, messages: list[ChatMessage], *, task: str, json_schema: dict[str, Any] | None = None,
-        context: dict[str, Any] | None = None,
+        self, messages: list[ChatMessage], *, task: str, tier: Tier = "medium",
+        json_schema: dict[str, Any] | None = None, context: dict[str, Any] | None = None,
     ) -> str:
         """Return the model's text (JSON text when json_schema is given).
 
-        `task` names the workflow step so offline stubs and traces can tell calls apart.
+        `task` names the workflow step so offline stubs and traces can tell calls apart. Callers ask
+        for a tier, never a model.
         """
 
 

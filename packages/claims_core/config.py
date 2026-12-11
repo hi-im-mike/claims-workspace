@@ -28,14 +28,19 @@ class Settings(BaseSettings):
     foundry_api_key: str = ""
     foundry_api_version: str = "2024-10-21"
     foundry_api_style: str = "azure_openai"
-    foundry_chat_deployment: str = ""
-    foundry_embedding_deployment: str = ""
+    foundry_auth: str = "key"
+    foundry_tier_small: str = "tier-small"
+    foundry_tier_medium: str = "tier-medium"
+    foundry_tier_large: str = "tier-large"
+    foundry_embedding_deployment: str = "embed"
     embedding_dim: int = 1536
 
     ocr_provider: str = "tesseract"
 
     identity_provider: str = "dev"
     dev_jwt_secret: str = "dev-only-change-me"
+    run_token_secret: str = "dev-only-run-token-secret"
+    run_token_ttl_seconds: int = 600
     session_ttl_minutes: int = 480
     entra_tenant_id: str = ""
     entra_client_id: str = ""
