@@ -83,6 +83,18 @@ class Settings(BaseSettings):
     max_grant_minutes: int = 480
     widget_correlation_ttl_seconds: int = 3600
 
+    # --- warehouse and analytics ---
+    etl_run_hour: int = 2
+    etl_lag_days: int = 1
+    etl_poll_seconds: float = 30.0
+    warehouse_reader_password: str = "metabase-reader"
+    mlflow_tracking_uri: str = "http://localhost:5000"
+    shadow_model_name: str = "claims-escalation-shadow"
+    shadow_poll_seconds: float = 30.0
+    metabase_url: str = "http://localhost:3000"
+    metabase_admin_email: str = "admin@claims.local"
+    metabase_admin_password: str = "warehouse-admin-1"
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]
