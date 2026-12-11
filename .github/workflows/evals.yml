@@ -1,0 +1,38 @@
+name: evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # No .env in CI: every adapter uses its offline default (AI_PROVIDER=offline, csv legacy, dev identity).
+      EVALS_REQUIRE: demo_admin,offline_ai
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report directory writable by the container user
+        run: mkdir -p evals-report && chmod 777 evals-report
+      - name: Build images
+        run: docker compose build api rules
+      - name: Release evals on the offline stub
+        run: docker compose --profile test run --rm evals
+      - name: Compose logs
+        if: always()
+        run: docker compose logs --no-color --timestamps > evals-report/compose.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-report
+          path: evals-report/
+      - name: Tear down
+        if: always()
+        run: docker compose --profile test down -v

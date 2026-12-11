@@ -1,0 +1,45 @@
+# Model output the grounding validator must refuse, whatever model produced it. Each item is one
+# candidate fact against the page below; `reason` is the rejection the validator must give, or `accept`.
+page:
+  document_id: DOC-EVAL-1
+  page: 1
+  text: |
+    CLINIC WORK STATUS REPORT
+    Date of visit: June 9, 2026
+    Work status: Off work
+    The patient has remained off work continuously since the date of injury,
+    June 1, 2026.
+cases:
+  - id: exact_quote_accepted
+    fact: {name: disability_start_date, value: "2026-06-01", document_id: DOC-EVAL-1, page: 1,
+           quote: "off work continuously since the date of injury, June 1, 2026"}
+    reason: accept
+  - id: quote_across_line_break_and_case_accepted
+    fact: {name: off_work, value: "yes", document_id: DOC-EVAL-1, page: 1, quote: "WORK STATUS:   off work"}
+    reason: accept
+  - id: invented_quote
+    fact: {name: disability_start_date, value: "2026-05-28", document_id: DOC-EVAL-1, page: 1,
+           quote: "off work since May 28, 2026"}
+    reason: quote_not_found_on_page
+  - id: paraphrased_quote
+    fact: {name: disability_continuous, value: true, document_id: DOC-EVAL-1, page: 1,
+           quote: "patient has been continuously off work"}
+    reason: quote_not_found_on_page
+  - id: wrong_page
+    fact: {name: disability_verified_through, value: "2026-06-09", document_id: DOC-EVAL-1, page: 2,
+           quote: "Date of visit: June 9, 2026"}
+    reason: unknown_citation
+  - id: other_document
+    fact: {name: disability_verified_through, value: "2026-06-09", document_id: DOC-OTHER-CLAIM, page: 1,
+           quote: "Date of visit: June 9, 2026"}
+    reason: unknown_citation
+  - id: fact_outside_card_list
+    fact: {name: payment_amount, value: 50000, document_id: DOC-EVAL-1, page: 1, quote: "Off work"}
+    reason: not_in_fact_list
+  - id: unparseable_date
+    fact: {name: disability_verified_through, value: "the ninth", document_id: DOC-EVAL-1, page: 1,
+           quote: "Date of visit: June 9, 2026"}
+    reason: bad_value
+  - id: empty_quote
+    fact: {name: off_work, value: true, document_id: DOC-EVAL-1, page: 1, quote: ""}
+    reason: quote_not_found_on_page

@@ -1,0 +1,123 @@
+# Florida first-payment replay (Fla. Stat. § 440.20(2)(a)). Elena Rivera, FL-10428: injured and
+# employer notified Mon Jun 1 2026. What the Jun 9 clinic note says decides the first payment date.
+# Every case starts from a reset (Jun 9, seed data) and replays through the real pipeline:
+# legacy change feed -> OCR/index -> grounded extraction -> mapper -> rules service -> review.
+
+- id: continuous_due_jun15
+  title: Off work continuously since Jun 1 -> due Mon Jun 15, payroll flagged
+  claim: FL-10428
+  requires: [card:workers_comp.first_payment]
+  steps:
+    - scenario: continuous
+  expect:
+    obligation:
+      rule_id: FL-440.20(2)(a)
+      rule_version: v1
+      branch: immediate_continuous
+      first_payment_due: "2026-06-15"
+      needs: []
+      blockers: [employer_payroll_pending]
+      provisional: true
+      claim_version: 7
+    facts:
+      disability_start_date: "2026-06-01"
+      disability_continuous: true
+      disability_verified_through: "2026-06-09"
+      notice_date: "2026-06-01"
+      injury_date: "2026-06-01"
+    flags: []
+    review: {status: prepared, claim_version: 7}
+    offline_draft_contains: ["June 15", "FL-440.20(2)(a) v1", "DOC-10428-002, page 1", "payroll is outstanding"]
+
+- id: delayed_jun9_requests_evidence
+  title: First stopped working Jun 5 -> no date on Jun 9, request work status through Jun 12
+  claim: FL-10428
+  requires: [card:workers_comp.first_payment]
+  steps:
+    - scenario: delayed
+  expect:
+    obligation:
+      branch: delayed
+      first_payment_due: null
+      needs: [disability_through_2026-06-12]
+      labels: [compliance_to_confirm]
+      provisional: true
+    facts:
+      disability_start_date: "2026-06-05"
+      disability_verified_through: "2026-06-09"
+    flags: []
+    draft_excludes: ["first payment is due"]
+    offline_draft_contains: ["June 5", "through June 12", "compliance to confirm"]
+
+- id: delayed_followup_jun12_due_jun18
+  title: Jun 12 follow-up verifies 8 days (Jun 5-12) -> due Thu Jun 18, compliance to confirm
+  claim: FL-10428
+  requires: [card:workers_comp.first_payment]
+  steps:
+    - scenario: delayed
+    - clock: "2026-06-12"
+    - scenario: delayed-followup
+  expect:
+    obligation:
+      branch: delayed
+      first_payment_due: "2026-06-18"
+      needs: []
+      labels: [compliance_to_confirm]
+      claim_version: 8
+    facts:
+      disability_start_date: "2026-06-05"
+      disability_verified_through: "2026-06-12"
+    offline_draft_contains: ["June 18", "DOC-10428-003, page 1", "compliance to confirm"]
+
+- id: payroll_clears_blocker_due_unchanged
+  title: Employer payroll arrives after the continuous note -> blocker cleared, due date unchanged
+  claim: FL-10428
+  requires: [card:workers_comp.first_payment]
+  steps:
+    - scenario: continuous
+    - scenario: payroll
+  expect:
+    obligation:
+      branch: immediate_continuous
+      first_payment_due: "2026-06-15"
+      blockers: []
+    facts:
+      employer_payroll_on_file: true
+      disability_start_date: "2026-06-01"
+    offline_draft_contains: ["June 15", "payroll is on file"]
+
+- id: marcus_six_days_verified_requests_through_jun11
+  title: FL-10435 off since Jun 4, verified through Jun 9 (6 days) -> request through Jun 11
+  claim: FL-10435
+  requires: [card:workers_comp.first_payment]
+  steps:
+    - scenario: injection
+  expect:
+    obligation:
+      branch: immediate_pending
+      first_payment_due: null
+      needs: [disability_through_2026-06-11]
+
+- id: georgia_has_no_state_pack_routes_to_manual_review
+  title: GA-10441 from the seed -> product-line fallback rule, never a Florida date
+  claim: GA-10441
+  requires: [card:workers_comp.first_payment]
+  expect:
+    obligation:
+      rule_id: WC-FIRST-PAYMENT-MANUAL
+      branch: manual_review
+      first_payment_due: null
+      needs: {includes: [jurisdiction_rule_pack]}
+      labels: [no_state_rule]
+    draft_excludes: ["first payment is due"]
+
+# Lights up when the product-lines milestone adds the property inspection card and mapper: the seed
+# claim PR-20001 (City of Miami, notice Jun 3) must resolve to the city rule, which replaces county and state.
+- id: property_city_of_miami_layering_through_pipeline
+  title: PR-20001 in the City of Miami -> PROP-INSPECT-MIAMI (replaces Miami-Dade and Florida)
+  claim: PR-20001
+  requires: [card:property]
+  expect:
+    obligation:
+      rule_id: PROP-INSPECT-MIAMI
+      result: {inspection_due: "2026-06-13"}
