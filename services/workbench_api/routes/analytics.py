@@ -6,24 +6,14 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 
 from claims_core.authz import Role, require_role
-from claims_core.config import get_settings
 from claims_core.ports import Principal
 from warehouse_etl.pipeline import engine as warehouse_engine
 
-try:
-    from ..deps import current_principal
-except ImportError:
-    # Until the identity milestone lands `workbench_api.deps`, accept dev persona headers in dev mode only.
-    def current_principal(x_dev_role: str | None = Header(None), x_dev_team: str | None = Header(None),
-                          x_dev_user: str | None = Header(None)) -> Principal:
-        if get_settings().identity_provider != "dev" or not x_dev_role:
-            raise HTTPException(401, "authentication required")
-        return Principal(subject=f"dev:{x_dev_user or x_dev_role}", name=x_dev_user or x_dev_role, role=x_dev_role,
-                         client_ids=["*"], team=x_dev_team)
+from ..deps import current_principal
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
