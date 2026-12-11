@@ -100,8 +100,10 @@ class Stack:
 
     # ---- dev-persona sessions -------------------------------------------------------------------
     def headers(self, subject: str = READER) -> dict[str, str]:
+        # time.monotonic() counts from boot, so a fresh CI runner can sit below the refresh window: a missing
+        # session must always log in rather than rely on the elapsed-time check.
         issued, token = self._sessions.get(subject, (0.0, ""))
-        if time.monotonic() - issued > SESSION_REFRESH_SECONDS:
+        if not token or time.monotonic() - issued > SESSION_REFRESH_SECONDS:
             token = self._post("/api/auth/dev/login", {"subject": subject})["token"]
             self._sessions[subject] = (time.monotonic(), token)
         return {"Authorization": f"Bearer {token}"}
