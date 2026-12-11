@@ -17,17 +17,17 @@ def holidays(state: str | None) -> set[date]:
     return HOLIDAYS["US"] | HOLIDAYS.get((state or "").upper(), set())
 
 
-def is_business_day(d: date, state: str | None = None) -> bool:
-    return d.weekday() < 5 and d not in holidays(state)
+def is_business_day(d: date, state: str | None = None, extra: set[date] | None = None) -> bool:
+    return d.weekday() < 5 and d not in holidays(state) and d not in (extra or set())
 
 
-def add_business_days(start: date, n: int, state: str | None = None) -> date:
+def add_business_days(start: date, n: int, state: str | None = None, extra: set[date] | None = None) -> date:
     d = start
     step = 1 if n >= 0 else -1
     remaining = abs(n)
     while remaining:
         d += timedelta(days=step)
-        if is_business_day(d, state):
+        if is_business_day(d, state, extra):
             remaining -= 1
     return d
 

@@ -81,11 +81,15 @@ def waiting_week_payable(*, disability_start_date: Any, disability_verified_thro
 
 
 @calculator
-def days_after(*, base: Any, days: int, business_days: bool = False, state: str | None = None, label: str = "due") -> dict[str, Any]:
+def days_after(*, base: Any, days: int, business_days: bool = False, state: str | None = None, label: str = "due",
+               holidays: list[Any] | None = None) -> dict[str, Any]:
+    """`holidays` adds local closures (for example a county calendar) on top of the state calendar."""
     start = to_date(base)
     if not start:
         return {"branch": "insufficient_evidence", label: None, "needs": ["base_date"]}
-    due = calendar.add_business_days(start, int(days), state) if business_days else start + timedelta(days=int(days))
+    extra = {to_date(h) for h in holidays or []}
+    due = (calendar.add_business_days(start, int(days), state, extra) if business_days
+           else start + timedelta(days=int(days)))
     return {"branch": "scheduled", label: _iso(due)}
 
 
@@ -94,3 +98,23 @@ def threshold(*, value: Any, limit: Any, above: str = "above", below: str = "wit
     if value is None:
         return {"branch": "insufficient_evidence", "needs": ["value"]}
     return {"branch": above if float(value) > float(limit) else below}
+
+
+# Every value each calculator can return under a result key, so the gate can find chained conditions
+# that wait for an outcome no rule can produce. `threshold` takes its outcome names from its args.
+OUTCOMES: dict[str, dict[str, set[str]]] = {
+    "fl_first_payment_due": {"branch": {"insufficient_evidence", "immediate_pending", "immediate_continuous", "delayed"}},
+    "waiting_week_payable": {"branch": {"insufficient_evidence", "payable", "not_yet"}},
+    "days_after": {"branch": {"insufficient_evidence", "scheduled"}},
+    "threshold": {"branch": {"insufficient_evidence"}},
+}
+
+
+def possible_outcomes(name: str, result_key: str, args: dict[str, Any]) -> set[str] | None:
+    """None means the gate can't know (an unregistered key), so it doesn't flag dead branches on it."""
+    known = OUTCOMES.get(name, {}).get(result_key)
+    if known is None:
+        return None
+    if name == "threshold" and result_key == "branch":
+        return known | {str(args.get("above", "above")), str(args.get("below", "within"))}
+    return set(known)
