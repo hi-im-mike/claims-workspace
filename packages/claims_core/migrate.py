@@ -29,7 +29,8 @@ def main() -> None:
     root = Path(os.environ.get("APP_ROOT", Path.cwd()))
     cfg = Config(str(root / "alembic.ini"))
     cfg.set_main_option("script_location", str(root / "migrations"))
-    command.upgrade(cfg, "head")
+    # "heads": milestone branches each add a revision on top of 0002; a merge revision joins them.
+    command.upgrade(cfg, "heads")
     with engine().begin() as conn:
         conn.execute(text("insert into demo_clock (id, as_of) values (1, :d) on conflict do nothing"),
                      {"d": get_settings().demo_as_of})
