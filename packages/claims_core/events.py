@@ -53,9 +53,9 @@ REFERENCE_KEYS = {
     "tier", "escalated", "checkpoint_id", "kind", "run_id", "pack_version", "sha256", "fact_id",
     # review-writeback
     "approval_id", "reason", "resolution", "step_id",
-
+    # intake
     "confidence", "attachment_count", "routed_to",
-
+    # rules authoring
     "effective_from", "effective_to", "changeset_id",
 }
 

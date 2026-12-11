@@ -6,13 +6,13 @@ import logging
 from sqlalchemy.engine import Connection
 
 from claims_adapters import factory
-from claims_core import cards, events, evidence
+from claims_core import events, evidence
 from claims_core.bus import IdempotentConsumer
 from claims_core.db import fetch_all
 from claims_core.events import EventEnvelope
 from claims_core.logging import log
 from claims_core.outbox import emit_new
-from claims_core.workflow import save_extraction
+from claims_core.workflow import card_context, save_extraction
 
 logger = logging.getLogger("extractor")
 
@@ -25,7 +25,7 @@ class Extractor(IdempotentConsumer):
         claim = factory.legacy().get_claim(event.payload["claim_id"])
         document_id = event.payload["document_id"]
         try:
-            wf_ctx = cards.workflow_context(claim.product_line)
+            wf_ctx = card_context(claim)
         except KeyError:
             return
         rows = fetch_all(conn, """select page, string_agg(content, E'\n' order by chunk_index) as text

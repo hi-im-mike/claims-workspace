@@ -2,7 +2,8 @@ COMPOSE ?= docker compose
 API ?= http://localhost:8000
 
 .PHONY: up down logs ps build migrate test unit evals reset scenario-continuous scenario-delayed \
-scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock cards-lint shadow-score metabase-setup scorecard
+        scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock \
+        cards-lint shadow-score metabase-setup scorecard
 
 up:            ## Build and start the whole stack
 	$(COMPOSE) up -d --build
