@@ -218,6 +218,7 @@ services:
       worker-indexer: { condition: service_started }
       worker-extractor: { condition: service_started }
       worker-orchestrator: { condition: service_started }
+      worker-writeback: { condition: service_started }
 
 volumes:
   workbench-data:

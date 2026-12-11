@@ -107,7 +107,7 @@
       rule_id: WC-FIRST-PAYMENT-MANUAL
       branch: manual_review
       first_payment_due: null
-      needs: [jurisdiction_rule_pack]
+      needs: {includes: [jurisdiction_rule_pack]}
       labels: [no_state_rule]
     draft_excludes: ["first payment is due"]
 

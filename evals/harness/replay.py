@@ -101,7 +101,13 @@ def run(stack: Stack, case: Case, has: Callable[[str], bool]) -> Outcome:
 
 
 def subset_diff(expected: Any, actual: Any, path: str = "") -> list[str]:
-    """Expected is a subset of actual for mappings; lists and scalars compare exactly."""
+    """Expected is a subset of actual for mappings; lists and scalars compare exactly.
+
+    `{includes: [...]}` matches a list that contains at least those items, in any order.
+    """
+    if isinstance(expected, dict) and set(expected) == {"includes"}:
+        missing = [x for x in expected["includes"] if not isinstance(actual, list) or x not in actual]
+        return [f"{path}: missing {json.dumps(missing)} from {json.dumps(actual, default=str)}"] if missing else []
     if isinstance(expected, dict):
         if not isinstance(actual, dict):
             return [f"{path or '.'}: expected mapping, got {json.dumps(actual, default=str)}"]

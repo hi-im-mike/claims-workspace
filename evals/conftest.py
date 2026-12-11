@@ -37,7 +37,8 @@ def stack() -> Stack:
 def capabilities(stack: Stack) -> Capabilities:
     caps = Capabilities(stack)
     if _report is not None:
-        _report.stack = {"ai_mode": stack.ai_mode, "system": stack.system, "capabilities": caps.summary()}
+        _report.stack = {"ai_mode": stack.ai_mode, "system": stack.system, "capabilities": caps.summary(),
+                         "consumers": sorted(stack.consumers)}
     return caps
 
 

@@ -202,7 +202,35 @@ class Stack:
 
     @cached_property
     def consumers(self) -> dict[str, list[str]]:
-        return consumer_bindings()
+        """Discovered consumers that a running worker is attached to.
+
+        A consumer whose worker isn't running (code present, container not started) would never drain its
+        events, so it is left out rather than hanging settle(); the writeback probe relies on the same view.
+        """
+        return self.attached(consumer_bindings())
+
+    def attached(self, bindings: dict[str, list[str]], timeout: float = 60) -> dict[str, list[str]]:
+        import pika
+
+        from claims_core.bus import connect
+
+        deadline, found, absent = time.monotonic() + timeout, {}, set()
+        connection = connect(retries=10)
+        try:
+            channel = connection.channel()
+            while True:
+                for name in set(bindings) - set(found) - absent:
+                    try:
+                        if channel.queue_declare(name, passive=True).method.consumer_count:
+                            found[name] = bindings[name]
+                    except pika.exceptions.ChannelClosedByBroker:
+                        absent.add(name)  # no queue: that worker has never started
+                        channel = connection.channel()
+                if len(found) + len(absent) == len(bindings) or time.monotonic() > deadline:
+                    return found
+                time.sleep(1)
+        finally:
+            connection.close()
 
     def backlog(self) -> dict[str, int]:
         """Unpublished outbox rows, events a bound consumer has not recorded in its inbox, and DLQ depth."""
