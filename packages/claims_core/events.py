@@ -51,6 +51,8 @@ REFERENCE_KEYS = {
     "source", "product_line", "matched_claim_id", "classification", "attempt", "labels",
     "legacy_cursor", "rows_loaded", "chunks", "status", "score_band", "provisional", "mapper",
     "tier", "escalated", "checkpoint_id", "kind", "run_id", "pack_version", "sha256", "fact_id",
+    # review-writeback
+    "approval_id", "reason", "resolution", "step_id",
 }
 
 
