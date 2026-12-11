@@ -105,6 +105,13 @@ class Settings(BaseSettings):
     graph_mail_since: str = ""
     intake_min_confidence: float = 0.6
 
+    # --- rules authoring (offline rules studio) ---
+    rules_approval_secret: str = "dev-only-rules-approval-secret"
+    rules_authoring_token_ttl_seconds: int = 900
+    rules_sources_dir: Path = Path("data/rule-sources")
+    rules_source_allowlist: str = "www.flsenate.gov,www.legis.ga.gov,rules-sources.example"
+    rules_sources_live: bool = False
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]

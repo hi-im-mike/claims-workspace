@@ -88,6 +88,9 @@ services:
     environment:
       RULES_PACKS_DIR: /app/product-lines
       RULES_DATABASE_URL: postgresql+psycopg://claims:claims@postgres:5432/workbench
+      TENANT_ID: ${TENANT_ID:-demo-client}
+      RULES_APPROVAL_SECRET: ${RULES_APPROVAL_SECRET:-dev-only-rules-approval-secret}
+      RULES_SIGNING_KEY: ${RULES_SIGNING_KEY:-dev-only-rules-signing-key}
     ports: ["8002:8002"]
     depends_on:
       migrate: { condition: service_completed_successfully }

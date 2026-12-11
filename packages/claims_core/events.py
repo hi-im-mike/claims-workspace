@@ -55,6 +55,8 @@ REFERENCE_KEYS = {
     "approval_id", "reason", "resolution", "step_id",
 
     "confidence", "attachment_count", "routed_to",
+
+    "effective_from", "effective_to", "changeset_id",
 }
 
 

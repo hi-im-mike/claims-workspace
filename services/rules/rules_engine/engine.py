@@ -9,6 +9,7 @@ from graphlib import CycleError, TopologicalSorter
 from typing import Any
 
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import SchemaError
 
 from . import calculators
 from .jsonlogic import LogicError, evaluate as logic, rule_refs
@@ -39,7 +40,10 @@ def validate_pack(pack: Pack) -> None:
             if branch.calc and branch.calc.get("name") not in calculators.REGISTRY:
                 raise PackError(f"rule {rule.id} uses unknown calculator {branch.calc.get('name')!r}")
         if rule.inputs:
-            Draft202012Validator.check_schema(rule.inputs)
+            try:
+                Draft202012Validator.check_schema(rule.inputs)
+            except SchemaError as exc:
+                raise PackError(f"rule {rule.id} has an invalid inputs schema: {exc.message}") from exc
     try:
         tuple(TopologicalSorter(graph).static_order())
     except CycleError as exc:
