@@ -1,0 +1,16 @@
+name: Account statement and employer letter for a credit protection claim
+card: financial_services.acknowledgment
+pages:
+  - document_id: DOC-FX-FS
+    page: 1
+    text: |
+      ACCOUNT STATEMENT
+      Outstanding balance: $31,250.00
+  - document_id: DOC-FX-FS
+    page: 2
+    text: |
+      EMPLOYER LETTER
+      The employee has been involuntarily unemployed since May 29, 2026 due to a reduction in force.
+expect:
+  facts: {balance: 31250.0, unemployment_start_date: "2026-05-29"}
+  flags: []

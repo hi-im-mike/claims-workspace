@@ -1,0 +1,14 @@
+id: bail_bonds
+name: Bail Bonds
+tagline: Bond forfeitures and surrender cure windows
+accent: "#424242"
+status: pilot
+default_workflow: forfeiture
+workflows: [forfeiture]
+intake_keywords: [bail, bond, forfeiture, failed to appear, failure to appear, surrender, defendant, court date, bench warrant]
+rule_packs: [forfeiture]
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}

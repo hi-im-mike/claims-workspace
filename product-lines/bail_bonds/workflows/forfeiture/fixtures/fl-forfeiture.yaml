@@ -1,0 +1,10 @@
+name: Florida forfeiture notice; 60-day cure window, compliance to confirm
+claim: {claim_id: BB-60001, jurisdiction: {state: FL, county: Hillsborough, city: Tampa}, loss_date: 2026-06-03, notice_date: 2026-06-03}
+facts:
+  - {name: forfeiture_notice_date, value: "2026-06-03"}
+  - {name: court_case_number, value: 2026-CF-004512}
+expect:
+  inputs: {notice_date: "2026-06-03", court_case_number: 2026-CF-004512, defendant_surrendered: false}
+  missing: []
+  provisional: true
+  result: {rule_id: BB-CURE-FL, cure_deadline: "2026-08-02", labels: [compliance_to_confirm]}

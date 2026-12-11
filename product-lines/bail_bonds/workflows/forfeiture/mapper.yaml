@@ -1,0 +1,18 @@
+id: bail_bonds.forfeiture
+version: 1
+rule_pack: bail_bonds
+inputs:
+  notice_date:
+    first_of:
+      - {from: legacy, field: notice_date}
+      - {from: fact, name: forfeiture_notice_date}
+    required: true
+  court_case_number:
+    from: fact
+    name: court_case_number
+  defendant_surrendered:
+    from: fact
+    name: defendant_surrendered
+    default: false
+conflicts:
+  - {legacy: notice_date, fact: forfeiture_notice_date}

@@ -1,0 +1,14 @@
+id: financial_services
+name: Financial Services
+tagline: Credit protection and debt cancellation claims
+accent: "#107c10"
+status: pilot
+default_workflow: acknowledgment
+workflows: [acknowledgment]
+intake_keywords: [credit protection, debt cancellation, involuntary unemployment, unemployment, loan balance, credit card balance, payment protection, account statement]
+rule_packs: [acknowledgment]
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}

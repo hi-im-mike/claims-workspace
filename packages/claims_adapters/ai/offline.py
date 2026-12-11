@@ -79,6 +79,26 @@ def extract_facts(context: dict[str, Any]) -> dict[str, Any]:
                 add("disability_verified_through", iso(m.group(1)), page, m, 0.85)
         if m := _find(r"average weekly wage:?\s*[\d,]+\.\d{2}", text):
             add("employer_payroll_on_file", True, page, m)
+        if m := _find(r"police report (?:number|no\.?):?\s*([A-Z0-9][A-Z0-9-]{3,})", text):
+            add("police_report_number", m.group(1), page, m)
+        if m := _find(r"site was fenced and locked", text):
+            add("site_secured", True, page, m)
+        elif m := _find(r"site was not (?:fenced|locked|secured)", text):
+            add("site_secured", False, page, m)
+        if m := _find(rf"last (?:work|activity) on site:?\s*{DATE}", text):
+            add("last_activity_date", iso(m.group(1)), page, m)
+        if m := _find(r"failed system:?\s*(hvac|plumbing|electrical|appliance)", text):
+            add("system", m.group(1).lower(), page, m)
+        if m := _find(r"outstanding balance:?\s*\$?\s*([\d,]+\.\d{2})", text):
+            add("balance", float(m.group(1).replace(",", "")), page, m)
+        if m := _find(rf"(?:involuntarily )?unemployed since {DATE}", text):
+            add("unemployment_start_date", iso(m.group(1)), page, m)
+        if m := _find(rf"notice of forfeiture (?:dated|date):?\s*{DATE}", text):
+            add("forfeiture_notice_date", iso(m.group(1)), page, m)
+        if m := _find(r"case (?:number|no\.?):?\s*(\d{4}-[A-Z]{2}-\d{3,})", text):
+            add("court_case_number", m.group(1), page, m)
+        if m := _find(r"defendant (?:was )?surrendered to custody", text):
+            add("defendant_surrendered", True, page, m)
         if m := INJECTION.search(text):
             flags.append({"flag": "embedded_instructions", "document_id": page["document_id"], "page": page["page"],
                           "quote": m.group(0)})

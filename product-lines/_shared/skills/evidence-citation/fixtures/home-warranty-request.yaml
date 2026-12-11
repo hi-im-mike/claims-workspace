@@ -1,0 +1,11 @@
+name: Home warranty service request for an HVAC failure
+card: home_warranty.dispatch
+pages:
+  - document_id: DOC-FX-HW
+    text: |
+      SERVICE REQUEST
+      Failed system: HVAC
+      Outdoor compressor does not start; no cooling.
+expect:
+  facts: {system: hvac}
+  flags: []

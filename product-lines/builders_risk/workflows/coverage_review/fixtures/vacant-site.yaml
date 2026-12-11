@@ -1,0 +1,10 @@
+name: Site inactive for more than 60 days before the theft
+claim: {claim_id: BR-30002, jurisdiction: {state: FL, county: Orange, city: Orlando}, loss_date: 2026-05-28, notice_date: 2026-05-29}
+facts:
+  - {name: police_report_number, value: OPD-2026-0413, status: verified}
+  - {name: last_activity_date, value: "2026-03-01", status: verified}
+expect:
+  inputs: {site_secured: null}
+  missing: []
+  provisional: false
+  result: {outcome: refer_to_coverage_review, labels: [coverage_question, protective_safeguards_question]}

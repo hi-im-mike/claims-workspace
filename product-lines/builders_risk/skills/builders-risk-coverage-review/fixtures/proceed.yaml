@@ -1,0 +1,8 @@
+name: Reported theft on an active site recommends proceeding
+context:
+  claim: {claim_id: BR-30001, product_line: builders_risk, claimant: Fixture Contractor, jurisdiction: {state: FL}}
+  obligation: {rule_id: BR-R4-RECOMMENDATION, rule_version: v1, outcome: proceed_to_adjustment, needs: [], blockers: [], labels: [illustrative]}
+  facts: []
+expect:
+  contains: [BR-30001, BR-R4-RECOMMENDATION, proceed to adjustment]
+  not_contains: [Outstanding]

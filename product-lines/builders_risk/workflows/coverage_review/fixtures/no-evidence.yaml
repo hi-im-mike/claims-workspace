@@ -1,0 +1,8 @@
+name: First notice only; police report and site log still outstanding
+claim: {claim_id: BR-30001, jurisdiction: {state: FL, county: Orange, city: Orlando}, loss_date: 2026-05-28, notice_date: 2026-05-29}
+facts: []
+expect:
+  inputs: {loss_date: "2026-05-28", police_report_number: null}
+  missing: [last_activity_date]
+  provisional: false
+  result: {outcome: refer_to_coverage_review, needs: [police_report_number]}

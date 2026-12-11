@@ -1,0 +1,11 @@
+id: home_warranty.dispatch
+version: 1
+rule_pack: home_warranty
+inputs:
+  notice_date:
+    from: legacy
+    field: notice_date
+    required: true
+  system:
+    from: fact
+    name: system

@@ -1,0 +1,44 @@
+id: home_warranty.dispatch
+product_line: home_warranty
+workflow: dispatch
+name: Contractor dispatch
+description: Identify the failed system and dispatch a contractor within the service level.
+mapper: home_warranty.dispatch@1
+rules: {pack: home_warranty, version: published}
+prompt: draft_note@1
+facts:
+  - {name: system, type: string, label: Failed system, description: "Covered system that failed: hvac, plumbing, electrical or appliance"}
+steps:
+  - {id: extract_facts, skill: evidence-citation@1, tier: small, prompt: extract_facts@1,
+     tools: [list_documents, search_claim_evidence]}
+  - {id: validate_citations, kind: code}
+  - {id: map_facts, kind: code}
+  - {id: calculate_obligation, kind: code}
+  - {id: draft_note, skill: home-warranty-dispatch-review@1, tier: small, prompt: draft_note@1,
+     tools: [get_claim, get_obligations]}
+checkpoints: [fact_review, note_approval]
+budget: {max_model_calls: 6, max_tokens: 30000}
+roles: [adjuster, supervisor]
+widget:
+  template: _shared/widgets/review/widget.html
+  view_schema: _shared/widgets/review/view.schema.json
+  params:
+    title: Contractor dispatch
+    obligation_label: Dispatch due
+  layout: list
+  display_modes: [inline, fullscreen]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  primary_actions:
+    inline: [review.approve_note, card.expand]
+    fullscreen: [review.approve_note, review.confirm_fact]
+  confirm: [review.approve_note]
+  action_roles:
+    review.approve_note: [adjuster, supervisor]
+    review.confirm_fact: [adjuster, supervisor]
+    review.edit_fact: [adjuster, supervisor]
+    review.request_evidence: [adjuster, supervisor]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}
+  audiences:
+    workbench: {view: full, roles: [adjuster, supervisor, department_head, compliance]}
+    teams: {enabled: false, view: summary, roles: [adjuster, supervisor], actions: [card.get_view, card.open_in_workbench]}

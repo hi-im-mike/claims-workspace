@@ -1,0 +1,15 @@
+id: financial_services.acknowledgment
+version: 1
+rule_pack: financial_services
+inputs:
+  notice_date:
+    from: legacy
+    field: notice_date
+    required: true
+  balance:
+    from: fact
+    name: balance
+    required: true
+  unemployment_start_date:
+    from: fact
+    name: unemployment_start_date

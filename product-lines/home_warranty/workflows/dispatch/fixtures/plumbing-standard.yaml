@@ -1,0 +1,9 @@
+name: Plumbing failure outside Georgia uses the standard business-day window
+claim: {claim_id: HW-40002, jurisdiction: {state: FL, county: Orange, city: Orlando}, loss_date: 2026-06-08, notice_date: 2026-06-08}
+facts:
+  - {name: system, value: plumbing, status: verified}
+expect:
+  inputs: {system: plumbing}
+  missing: []
+  provisional: false
+  result: {rule_id: HW-DISPATCH-SLA, dispatch_due: "2026-06-10"}

@@ -1,0 +1,11 @@
+name: Theft reported to police on an active, secured site
+claim: {claim_id: BR-30001, jurisdiction: {state: FL, county: Orange, city: Orlando}, loss_date: 2026-05-28, notice_date: 2026-05-29}
+facts:
+  - {name: police_report_number, value: OPD-2026-0412}
+  - {name: site_secured, value: true}
+  - {name: last_activity_date, value: "2026-05-27"}
+expect:
+  inputs: {loss_date: "2026-05-28", police_report_number: OPD-2026-0412, site_secured: true, last_activity_date: "2026-05-27"}
+  missing: []
+  provisional: true
+  result: {rule_id: BR-R4-RECOMMENDATION, outcome: proceed_to_adjustment}

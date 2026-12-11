@@ -1,0 +1,13 @@
+name: Court notice of bond forfeiture
+card: bail_bonds.forfeiture
+pages:
+  - document_id: DOC-FX-BB
+    text: |
+      NOTICE OF FORFEITURE
+      Notice of forfeiture dated June 3, 2026
+      Case number: 2026-CF-004512
+      The defendant failed to appear on June 2, 2026.
+expect:
+  facts: {forfeiture_notice_date: "2026-06-03", court_case_number: 2026-CF-004512}
+  absent: [defendant_surrendered]
+  flags: []

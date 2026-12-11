@@ -1,0 +1,13 @@
+name: Builders' risk theft report with police report, site security and last activity
+card: builders_risk.coverage_review
+pages:
+  - document_id: DOC-FX-BR
+    text: |
+      CONTRACTOR THEFT REPORT
+      Date of loss: May 28, 2026
+      Police report number: OPD-2026-0412
+      The site was fenced and locked when the crew left.
+      Last work on site: May 27, 2026
+expect:
+  facts: {loss_date: "2026-05-28", police_report_number: OPD-2026-0412, site_secured: true, last_activity_date: "2026-05-27"}
+  flags: []
