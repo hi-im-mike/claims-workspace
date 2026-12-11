@@ -1,0 +1,24 @@
+product_line: financial_services
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: Illustrative sample rules for framework testing (not legal guidance).
+rules:
+  - id: FS-ACK-DEFAULT
+    key: acknowledgment_due
+    version: v1
+    title: Acknowledge the claim
+    workflow: acknowledgment
+    primary: true
+    then:
+      outcome_from: branch
+      labels: [illustrative]
+      calc: {name: days_after, args: {base: {var: notice_date}, days: 15, label: acknowledgment_due}}
+
+  - id: FS-ACK-AMOUNT
+    key: large_claim_review
+    version: v1
+    title: Large balances need a second reviewer
+    workflow: acknowledgment
+    when: {">": [{"var": "balance"}, 25000]}
+    then: {outcome: "yes", labels: [second_review_required]}
+    else: {outcome: "no"}

@@ -1,0 +1,89 @@
+product_line: workers_comp
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: >
+  First-payment timing for lost-time workers' compensation claims. Florida is implemented; other
+  states fall back to a product-line rule that routes to manual review.
+rules:
+  - id: WC-NOTICE-RECEIVED
+    key: notice_received
+    version: v1
+    title: Employer notice date is on file
+    workflow: first_payment
+    when: {"!!": {"var": "notice_date"}}
+    then: {outcome: "yes"}
+    else: {outcome: "no", needs: [notice_date]}
+
+  - id: WC-PAYROLL-ON-FILE
+    key: employer_payroll
+    version: v1
+    title: Employer payroll received
+    workflow: first_payment
+    when: {"==": [{"var": "employer_payroll_on_file"}, true]}
+    then: {outcome: on_file}
+    else: {outcome: pending, blockers: [employer_payroll_pending]}
+
+  - id: WC-FIRST-PAYMENT-MANUAL
+    key: first_payment_timing
+    version: v1
+    title: No jurisdiction rule loaded; route to manual review
+    workflow: first_payment
+    primary: true
+    when: true
+    then: {outcome: manual_review, needs: [jurisdiction_rule_pack], labels: [no_state_rule]}
+
+  - id: FL-440.20(2)(a)
+    key: first_payment_timing
+    version: v1
+    title: Florida first installment of compensation
+    workflow: first_payment
+    scope: {state: FL}
+    mode: replace
+    primary: true
+    citation:
+      label: "Fla. Stat. § 440.20(2)(a)"
+      url: https://www.flsenate.gov/Laws/Statutes/2026/440.20
+    inputs:
+      type: object
+      properties:
+        notice_date: {type: string, format: date}
+        injury_date: {type: string, format: date}
+        disability_start_date: {type: string, format: date}
+        disability_continuous: {type: boolean}
+        disability_verified_through: {type: string, format: date}
+    depends_on: [notice_received]
+    when: {"rule_outcome": [notice_received, "yes"]}
+    then:
+      outcome_from: branch
+      calc:
+        name: fl_first_payment_due
+        args:
+          notice_date: {var: notice_date}
+          injury_date: {var: injury_date}
+          disability_start_date: {var: disability_start_date}
+          disability_continuous: {var: disability_continuous}
+          disability_verified_through: {var: disability_verified_through}
+    else: {outcome: insufficient_inputs, needs: [notice_date]}
+
+  - id: FL-440.12(1)
+    key: waiting_week
+    version: v1
+    title: Florida waiting week becomes payable after 21 days of disability
+    workflow: first_payment
+    scope: {state: FL}
+    citation:
+      label: "Fla. Stat. § 440.12(1)"
+      url: https://www.flsenate.gov/Laws/Statutes/2026/440.12
+    depends_on: [first_payment_timing]
+    when:
+      or:
+        - {"rule_outcome": [first_payment_timing, immediate_continuous]}
+        - {"rule_outcome": [first_payment_timing, delayed]}
+    then:
+      outcome_from: branch
+      calc:
+        name: waiting_week_payable
+        args:
+          disability_start_date: {var: disability_start_date}
+          disability_verified_through: {var: disability_verified_through}
+    else: {outcome: not_applicable}

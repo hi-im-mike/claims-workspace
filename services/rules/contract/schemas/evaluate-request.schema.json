@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "Jurisdiction": {
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "county": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "County"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        }
+      },
+      "title": "Jurisdiction",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "product_line": {
+      "title": "Product Line",
+      "type": "string"
+    },
+    "jurisdiction": {
+      "$ref": "#/$defs/Jurisdiction"
+    },
+    "workflow": {
+      "title": "Workflow",
+      "type": "string"
+    },
+    "facts": {
+      "title": "Facts",
+      "type": "object"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    }
+  },
+  "required": [
+    "product_line",
+    "jurisdiction",
+    "workflow",
+    "as_of"
+  ],
+  "title": "EvaluateRequest",
+  "type": "object"
+}

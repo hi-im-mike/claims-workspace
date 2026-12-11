@@ -1,0 +1,130 @@
+[
+  {
+    "name": "property_city_of_miami_replaces_county_and_state",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "FL", "county": "Miami-Dade", "city": "Miami"},
+      "workflow": "inspection",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "wind"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-MIAMI", "inspection_due": "2026-06-13", "needs": ["building_permit_history"]},
+      "rule_versions_include": ["PROP-INSPECT-MIAMI@v1"],
+      "rule_versions_exclude": ["PROP-INSPECT-MIAMI-DADE@v1", "PROP-INSPECT-FL@v1", "PROP-INSPECT-DEFAULT@v1"]
+    }
+  },
+  {
+    "name": "property_miami_dade_county_extends_florida",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "FL", "county": "Miami-Dade", "city": "Hialeah"},
+      "workflow": "inspection",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "wind"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-FL", "inspection_due": "2026-06-17", "needs": ["wind_mitigation_report"]},
+      "outcomes_by_rule": {"PROP-INSPECT-MIAMI-DADE": "documentation_required", "PROP-INSPECT-FL": "scheduled"},
+      "rule_versions_include": ["PROP-INSPECT-MIAMI-DADE@v1", "PROP-INSPECT-FL@v1"],
+      "rule_versions_exclude": ["PROP-INSPECT-DEFAULT@v1"]
+    }
+  },
+  {
+    "name": "property_other_florida_county_uses_state_rule",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "FL", "county": "Orange", "city": "Orlando"},
+      "workflow": "inspection",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "wind"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-FL", "inspection_due": "2026-06-17", "needs": []},
+      "rule_versions_exclude": ["PROP-INSPECT-MIAMI-DADE@v1"]
+    }
+  },
+  {
+    "name": "property_no_state_rule_uses_product_line_default",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "TX", "county": "Harris", "city": "Houston"},
+      "workflow": "inspection",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03"}
+    },
+    "expected": {"result": {"rule_id": "PROP-INSPECT-DEFAULT", "inspection_due": "2026-06-18"}}
+  },
+  {
+    "name": "builders_risk_chain_r1_yes_and_r3_no_proceeds",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL", "county": "Orange", "city": "Orlando"},
+      "workflow": "coverage_review",
+      "as_of": "2026-06-09",
+      "facts": {"police_report_number": "OPD-26-118204", "site_secured": true,
+                "last_activity_date": "2026-05-20", "loss_date": "2026-05-28"}
+    },
+    "expected": {
+      "result": {"outcome": "proceed_to_adjustment"},
+      "outcomes": {"police_report": "yes", "vacancy_exclusion": "no", "site_secured": "yes"}
+    }
+  },
+  {
+    "name": "builders_risk_chain_vacancy_yes_refers",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "coverage_review",
+      "as_of": "2026-06-09",
+      "facts": {"police_report_number": "OPD-26-118204", "site_secured": true,
+                "last_activity_date": "2026-02-01", "loss_date": "2026-05-28"}
+    },
+    "expected": {
+      "result": {"outcome": "refer_to_coverage_review"},
+      "outcomes": {"police_report": "yes", "vacancy_exclusion": "yes"}
+    }
+  },
+  {
+    "name": "builders_risk_chain_no_police_report_refers",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "coverage_review",
+      "as_of": "2026-06-09",
+      "facts": {"site_secured": false, "last_activity_date": "2026-05-20", "loss_date": "2026-05-28"}
+    },
+    "expected": {
+      "result": {"outcome": "refer_to_coverage_review", "needs": ["police_report_number"]},
+      "outcomes": {"police_report": "no", "vacancy_exclusion": "no", "site_secured": "no"}
+    }
+  },
+  {
+    "name": "builders_risk_missing_inputs_are_explicit",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "coverage_review",
+      "as_of": "2026-06-09",
+      "facts": {"police_report_number": "OPD-26-118204"}
+    },
+    "expected": {
+      "outcomes": {"vacancy_exclusion": "insufficient_inputs", "coverage_recommendation": "refer_to_coverage_review"},
+      "result": {"needs": ["last_activity_date", "loss_date"]}
+    }
+  },
+  {
+    "name": "home_warranty_ga_hvac_extends_default_with_business_days",
+    "request": {
+      "product_line": "home_warranty",
+      "jurisdiction": {"state": "GA", "county": "Fulton", "city": "Atlanta"},
+      "workflow": "dispatch",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-05", "system": "hvac"}
+    },
+    "expected": {
+      "result": {"dispatch_due": "2026-06-09", "labels": ["priority_dispatch", "illustrative"]},
+      "outcomes_by_rule": {"HW-DISPATCH-GA-HVAC": "priority", "HW-DISPATCH-SLA": "scheduled"}
+    }
+  }
+]

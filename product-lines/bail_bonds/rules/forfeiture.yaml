@@ -1,0 +1,28 @@
+product_line: bail_bonds
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: Illustrative sample rules for framework testing (not legal guidance).
+rules:
+  - id: BB-CURE-DEFAULT
+    key: forfeiture_cure_window
+    version: v1
+    title: Surrender or pay before forfeiture becomes final
+    workflow: forfeiture
+    primary: true
+    then:
+      outcome_from: branch
+      labels: [illustrative]
+      calc: {name: days_after, args: {base: {var: notice_date}, days: 30, label: cure_deadline}}
+
+  - id: BB-CURE-FL
+    key: forfeiture_cure_window
+    version: v1
+    title: Florida forfeiture cure window (verify against Fla. Stat. § 903.27)
+    workflow: forfeiture
+    scope: {state: FL}
+    primary: true
+    citation: {label: "Fla. Stat. § 903.27 (verify)"}
+    then:
+      outcome_from: branch
+      labels: [illustrative, compliance_to_confirm]
+      calc: {name: days_after, args: {base: {var: notice_date}, days: 60, label: cure_deadline}}
