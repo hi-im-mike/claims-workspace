@@ -1,0 +1,62 @@
+{
+  "mcpServers": {
+    "docker": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["mcp", "gateway", "run", "--profile", "claims-workbench"]
+    },
+    "rabbitmq": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["amq-mcp-server-rabbitmq@4.0.0", "--v4"],
+      "env": {
+        "RABBITMQ_AMQP_ENDPOINT": "${env:CLAIMS_RABBITMQ_AMQP_URL}",
+        "RABBITMQ_ALIAS": "claims-local",
+        "FASTMCP_LOG_LEVEL": "WARNING"
+      }
+    },
+    "azure": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@azure/mcp@3.0.3",
+        "server",
+        "start",
+        "--mode",
+        "consolidated",
+        "--read-only",
+        "--namespace", "subscription",
+        "--namespace", "group",
+        "--namespace", "role",
+        "--namespace", "quota",
+        "--namespace", "pricing",
+        "--namespace", "foundryextensions",
+        "--namespace", "postgres",
+        "--namespace", "containerapps",
+        "--namespace", "acr",
+        "--namespace", "keyvault",
+        "--namespace", "monitor",
+        "--namespace", "bicepschema"
+      ],
+      "env": {
+        "AZURE_TOKEN_CREDENTIALS": "AzureCliCredential",
+        "AZURE_SUBSCRIPTION_ID": "${env:AZURE_SUBSCRIPTION_ID}",
+        "AZURE_MCP_COLLECT_TELEMETRY": "false"
+      }
+    },
+    "foundry": {
+      "url": "https://mcp.ai.azure.com"
+    },
+    "entra": {
+      "url": "https://mcp.svc.cloud.microsoft/admin",
+      "auth": {
+        "CLIENT_ID": "${env:ENTRA_MCP_CLIENT_ID}",
+        "scopes": [
+          "https://mcp.svc.cloud.microsoft/admin/MCP.Server.Access",
+          "https://mcp.svc.cloud.microsoft/admin/User.Read"
+        ]
+      }
+    }
+  }
+}
