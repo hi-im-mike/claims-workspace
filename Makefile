@@ -77,3 +77,18 @@ scorecard:             ## Department scorecard as a department head (dev identit
 
 clock:
 	curl -fsS -X POST $(API)/api/admin/clock -H 'content-type: application/json' -d '{"as_of":"$(AS_OF)"}' && echo
+
+# ---- simulated people (simulation/README.md) ---------------------------------------------------
+.PHONY: sim sim-list sim-test
+SIM = $(COMPOSE) --profile sim run --rm
+TURNS ?= 1
+AI ?= offline
+
+sim:           ## Drive the cast through intake + workbench, e.g. make sim CAST="adjuster=rushed-adjuster" TURNS=2
+	$(SIM) sim run --turns $(TURNS) --ai $(AI) $(foreach c,$(CAST),--cast $(c))
+
+sim-list:      ## Personas in the library
+	$(SIM) --no-deps sim list
+
+sim-test:      ## Simulation unit tests (no stack needed)
+	$(SIM) --no-deps --entrypoint python sim -m pytest -q -p no:cacheprovider simulation/tests

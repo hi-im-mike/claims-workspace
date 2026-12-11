@@ -223,6 +223,23 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
+  # ---- simulation profile: docker compose --profile sim run --rm sim run ----------------
+  # Persona files are mounted, not baked in, so editing or swapping a persona needs no rebuild.
+  sim:
+    <<: *platform
+    profiles: [sim]
+    restart: "no"
+    working_dir: /app
+    volumes: [./simulation:/app/simulation:ro]
+    environment:
+      <<: *platform-env
+      API_BASE_URL: http://api:8000
+    entrypoint: ["python", "-m", "simulation"]
+    command: ["run"]
+    depends_on:
+      api: { condition: service_healthy }
+      mailpit: { condition: service_started }
+
 volumes:
   workbench-data:
   warehouse-data:
