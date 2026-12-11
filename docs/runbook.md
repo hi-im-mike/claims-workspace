@@ -1,0 +1,95 @@
+# Runbook: local Claims Workbench stack
+
+How to start, check, drive and recover the docker stack. Everything runs offline with no credentials. To connect real services, see [integrations/](integrations/README.md).
+
+Ground rules: claim documents are sensitive even when fictional, so don't paste OCR text, prompts or model output from logs into chat, PRs or docs. Never delete volumes (`docker compose down -v`, `docker volume rm`) without the owner's go-ahead; that wipes the workbench database.
+
+## Start
+
+```bash
+cp .env.example .env     # optional; only to change defaults
+make up                  # whole stack
+```
+
+Until every milestone has merged, some compose services have no code yet (`worker-writeback`, `intake`, `etl`, `shadow-scoring`, `evals`) and will crash-loop. Start the subset that exists:
+
+```bash
+docker compose up -d --build postgres rabbitmq mailpit legacy-sim migrate rules api relay \
+  change-feed worker-indexer worker-extractor worker-orchestrator web
+```
+
+| URL | What |
+| --- | --- |
+| http://localhost:8080 | Web (demo today, workbench later) |
+| http://localhost:8000/docs | API docs |
+| http://localhost:15672 | RabbitMQ management (`claims` / `claims`, local only) |
+| http://localhost:8025 | Mailpit |
+| http://localhost:8001/admin/state | Legacy simulator state |
+| http://localhost:8002/healthz | Rules engine |
+
+## Check health
+
+```bash
+docker compose ps
+curl -fsS localhost:8000/healthz
+curl -fsS localhost:8000/api/system
+```
+
+`/api/system` reports:
+
+| Field | Healthy | If not |
+| --- | --- | --- |
+| `legacy`, `rules` | `true` | Check that container's logs; `legacy-sim` must be healthy before `api` starts |
+| `ai_mode` | `offline` unless you configured Foundry | See [integrations/foundry.md](integrations/foundry.md) |
+| `queue.unpublished` | Near 0 | Outbox rows aren't reaching RabbitMQ: check `relay` logs and RabbitMQ health |
+| `queue.pending_documents` | 0 after a scenario settles | Indexer stuck: check `worker-indexer` logs (OCR) and its queue depth |
+| `queue.unconfirmed_writes` | 0 | A note write timed out: see "Unconfirmed write" below |
+
+Dead letters land in `<consumer>.dlq` queues. Inspect headers only (`x-death`, routing key) in the RabbitMQ UI; don't replay without the reconciliation check below.
+
+## Drive the demo (Elena, fictional)
+
+| Command | Expected |
+| --- | --- |
+| `make reset` | Back to Jun 9, 2026 with fresh legacy data |
+| `make scenario-continuous` | Clinic note, off work since Jun 1 → provisional due date Jun 15 |
+| `make scenario-delayed` | First stopped working Jun 5 → no date, evidence requested (`disability_through_2026-06-12`) |
+| `make scenario-followup` | Clock to Jun 12, follow-up note → due Jun 18, "compliance to confirm" |
+| `make scenario-payroll` | Employer payroll document arrives on FL-10428 → should clear the `employer_payroll_pending` blocker once extracted |
+| `make scenario-injection` | Clinic note on FL-10435 with an embedded instruction → flagged `embedded_instructions`, no action taken |
+| `make fault-timeout` | The next legacy note write commits, then times out |
+| `make send-email` | A claim email lands in Mailpit for the intake gateway |
+| `make clock AS_OF=2026-06-12` | Move the demo clock |
+
+Watch progress with `curl -fsS localhost:8000/api/events/recent` or inspect one claim with `curl -fsS localhost:8000/api/admin/claims/FL-10428/workflow-state` (demo-only endpoint; it returns fact quotes, so don't paste the output anywhere).
+
+## Tests
+
+```bash
+make unit      # platform and rules tests inside containers
+make evals     # needs the evals milestone
+```
+
+## Recover
+
+**A service won't start.** `docker compose logs --tail 200 <service>`. `migrate` must finish before workers start; if it failed, fix the cause and `make migrate`.
+
+**Containers can't reach each other on a cloud VM.** A leftover iptables-legacy `FORWARD DROP` policy can block bridge traffic: `sudo iptables-legacy -I FORWARD -i br-+ -j ACCEPT` and `sudo iptables-legacy -I FORWARD -o br-+ -j ACCEPT`. Host fix only; nothing changes in the repo.
+
+**Unconfirmed write** (`legacy.note.unconfirmed`, `queue.unconfirmed_writes > 0`). The legacy system has no duplicate check, so a blind retry can create a second note. Before any retry, look the note up by its `operation_id`:
+
+```bash
+curl -fsS "localhost:8001/api/v2/notes/search?claim=<claim_id>&ext_ref=<operation_id>"
+```
+
+One result: it committed; record the receipt. None: safe to retry once. More than one: a duplicate already exists; raise it as an incident. The write-back milestone automates this; until then it's manual.
+
+**Embedding size mismatch after switching to Foundry.** `EMBEDDING_DIM` is fixed when `migrate` first creates the schema. Changing it means recreating the `workbench-data` volume, which needs the owner's approval.
+
+**Back to a clean demo.** `make reset` resets legacy data and the clock without touching volumes.
+
+## Before showing this to anyone outside the team
+
+- `DEMO_ADMIN=0` disables `/api/admin/*`, which is unauthenticated.
+- Change `DEV_JWT_SECRET` and `RUN_TOKEN_SECRET` from their dev defaults.
+- RabbitMQ and Postgres use local default credentials; don't expose their ports beyond localhost.
