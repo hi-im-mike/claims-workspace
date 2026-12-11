@@ -36,6 +36,13 @@ claim data, no network access and no storage. The card host gets everything it n
 `cards.describe(resolved, audience)`: the `ui://claims/cards/<card_id>` resource, allowed actions, primary
 actions per mode, actions that need an in-widget confirmation, action roles, and the CSP header.
 
+Shared pieces live in `_shared/widgets/runtime/`: `card-runtime.js` (the MCP Apps bridge plus the
+standard states, confirm step, disabled-with-reason actions, overflow menu, focus restore and announcer)
+and `card-tokens.css` (Fluent 2 token names, light and dark). Templates keep `/* @inline <file> */ …
+/* @end <file> */` markers and the committed template has the files inlined, so the reviewed file is the
+served, hashed file. After editing either runtime file, run `make widgets` (or
+`python -m claims_core.widget_build`); `make cards-lint` reports `runtime_stale` until you do.
+
 The lint enforces the UX rules from the orchestration plan (section 6.8): at most two primary actions per
 display mode, primary and confirm actions within `widget.actions`, approval actions always confirmed,
 the Teams audience read-only with a summary view, no placeholder or demo-cast content, and template

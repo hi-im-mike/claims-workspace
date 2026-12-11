@@ -1,0 +1,123 @@
+/* card-tokens.css: Fluent 2 token names with light and dark values (plan 6.2, ADR-0019).
+   Inlined into every widget at publish (python -m claims_core.widget_build) and loaded by the workbench
+   page, so the demo palette is the brand accent in both. Colors meet WCAG 2.2 AA in both themes. */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --colorNeutralForeground1: #242424; --colorNeutralForeground2: #424242; --colorNeutralForeground3: #5c5c5c;
+  --colorNeutralForegroundDisabled: #8a8a8a; --colorNeutralForegroundOnBrand: #ffffff;
+  --colorNeutralBackground1: #ffffff; --colorNeutralBackground2: #fafafa; --colorNeutralBackground3: #f5f5f5;
+  --colorNeutralBackground4: #ebebeb; --colorNeutralBackgroundDisabled: #f0f0f0; --colorNeutralCardBackground: #fafafa;
+  --colorNeutralStroke1: #c7c7c7; --colorNeutralStroke2: #e0e0e0; --colorNeutralStrokeAccessible: #616161;
+  --colorStrokeFocus1: #ffffff; --colorStrokeFocus2: #000000;
+  --colorBrandBackground: #006e61; --colorBrandBackgroundHover: #005a4f; --colorBrandBackgroundPressed: #00483f;
+  --colorBrandBackground2: #e3f4f0; --colorBrandForeground1: #006e61; --colorBrandStroke1: #006e61;
+  --colorPaletteMarigoldBackground1: #fdf6e7; --colorPaletteMarigoldBorder1: #e0a92a; --colorPaletteMarigoldForeground2: #7a4f00;
+  --colorStatusDangerBackground1: #fdf3f4; --colorStatusDangerBorder1: #e0828b; --colorStatusDangerForeground1: #a80f1c;
+  --colorPaletteLightGreenBackground1: #f2fbf2; --colorStatusSuccessBorder1: #7cc47c; --colorStatusSuccessForeground1: #0e6b0e;
+  --colorNavBackground: #132a31; --colorNavForeground: #ffffff; --colorNavForeground2: #c8dcd9; --colorNavAccent: #a5e9d7;
+  --shadow4: 0 2px 4px rgba(0, 0, 0, .12), 0 0 2px rgba(0, 0, 0, .1);
+  --shadow16: 0 8px 16px rgba(0, 0, 0, .14), 0 0 2px rgba(0, 0, 0, .12);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --colorNeutralForeground1: #ffffff; --colorNeutralForeground2: #d6d6d6; --colorNeutralForeground3: #b3b3b3;
+  --colorNeutralForegroundDisabled: #6e6e6e; --colorNeutralForegroundOnBrand: #000000;
+  --colorNeutralBackground1: #292929; --colorNeutralBackground2: #1f1f1f; --colorNeutralBackground3: #141414;
+  --colorNeutralBackground4: #0a0a0a; --colorNeutralBackgroundDisabled: #141414; --colorNeutralCardBackground: #333333;
+  --colorNeutralStroke1: #707070; --colorNeutralStroke2: #525252; --colorNeutralStrokeAccessible: #adadad;
+  --colorStrokeFocus1: #000000; --colorStrokeFocus2: #ffffff;
+  --colorBrandBackground: #3cb8a8; --colorBrandBackgroundHover: #52c7b8; --colorBrandBackgroundPressed: #2a9d8f;
+  --colorBrandBackground2: #0e2f2b; --colorBrandForeground1: #6fd6c7; --colorBrandStroke1: #6fd6c7;
+  --colorPaletteMarigoldBackground1: #3d2e0b; --colorPaletteMarigoldBorder1: #b8811a; --colorPaletteMarigoldForeground2: #f9d77c;
+  --colorStatusDangerBackground1: #3b1418; --colorStatusDangerBorder1: #c2414d; --colorStatusDangerForeground1: #f4a9b0;
+  --colorPaletteLightGreenBackground1: #0f2b0f; --colorStatusSuccessBorder1: #4a9e4a; --colorStatusSuccessForeground1: #a8dfa8;
+  --colorNavBackground: #0b1d22; --colorNavForeground: #ffffff; --colorNavForeground2: #b9d0cc; --colorNavAccent: #a5e9d7;
+  --shadow4: 0 2px 4px rgba(0, 0, 0, .4), 0 0 2px rgba(0, 0, 0, .3);
+  --shadow16: 0 8px 16px rgba(0, 0, 0, .5), 0 0 2px rgba(0, 0, 0, .3);
+}
+:root {
+  --fontFamilyBase: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --fontFamilyMonospace: Consolas, "Courier New", ui-monospace, monospace;
+  /* Three text sizes only (plan 6.8): title 18/600, body and label 14, caption 12. */
+  --fontSizeBase200: 12px; --lineHeightBase200: 16px;
+  --fontSizeBase300: 14px; --lineHeightBase300: 20px;
+  --fontSizeBase500: 18px; --lineHeightBase500: 24px;
+  --fontWeightRegular: 400; --fontWeightSemibold: 600;
+  --spacingXXS: 2px; --spacingXS: 4px; --spacingSNudge: 6px; --spacingS: 8px; --spacingMNudge: 10px;
+  --spacingM: 12px; --spacingL: 16px; --spacingXL: 20px; --spacingXXL: 24px;
+  --borderRadiusSmall: 2px; --borderRadiusMedium: 4px; --borderRadiusLarge: 8px; --borderRadiusXLarge: 12px;
+  --strokeWidthThin: 1px; --strokeWidthThick: 2px;
+  --controlMinHeight: 32px; --targetMinSize: 24px;
+}
+
+/* Shared pieces used by widgets and the workbench page. */
+.cw-box { border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground3);
+  border-radius: var(--borderRadiusMedium); padding: var(--spacingM); display: flex; gap: var(--spacingS); align-items: flex-start; }
+.cw-box > div { min-width: 0; flex: 1; }
+.cw-box ul { margin: var(--spacingXS) 0 0; padding-left: var(--spacingXL); }
+.tone-default { background: var(--colorNeutralBackground1); border-color: var(--colorNeutralStroke2); }
+.tone-emphasis { background: var(--colorNeutralBackground3); border-color: var(--colorNeutralStroke1); }
+.tone-warning { background: var(--colorPaletteMarigoldBackground1); border-color: var(--colorPaletteMarigoldBorder1); }
+.tone-attention { background: var(--colorStatusDangerBackground1); border-color: var(--colorStatusDangerBorder1); }
+.tone-good { background: var(--colorPaletteLightGreenBackground1); border-color: var(--colorStatusSuccessBorder1); }
+.cw-icon { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.tone-warning > .cw-icon { color: var(--colorPaletteMarigoldForeground2); }
+.tone-attention > .cw-icon { color: var(--colorStatusDangerForeground1); }
+.tone-good > .cw-icon { color: var(--colorStatusSuccessForeground1); }
+.tone-default > .cw-icon, .tone-emphasis > .cw-icon { color: var(--colorNeutralForeground2); }
+.cw-caption { font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); color: var(--colorNeutralForeground3); }
+.cw-button { font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacingSNudge);
+  min-height: var(--controlMinHeight); min-width: 44px; padding: 5px var(--spacingM); border-radius: var(--borderRadiusMedium);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1); font-weight: var(--fontWeightSemibold); cursor: pointer; text-decoration: none; }
+.cw-button:hover:not(:disabled) { background: var(--colorNeutralBackground3); }
+.cw-button.primary { background: var(--colorBrandBackground); border-color: transparent; color: var(--colorNeutralForegroundOnBrand); }
+.cw-button.primary:hover:not(:disabled) { background: var(--colorBrandBackgroundHover); }
+.cw-button.primary:active:not(:disabled) { background: var(--colorBrandBackgroundPressed); }
+.cw-button.subtle { border-color: transparent; background: transparent; }
+.cw-button.link { border: 0; background: none; padding: 0 var(--spacingXS); min-height: var(--targetMinSize); min-width: 0;
+  color: var(--colorBrandForeground1); text-decoration: underline; text-underline-offset: 2px; font-weight: var(--fontWeightRegular); }
+.cw-button:disabled, .cw-button[aria-disabled="true"] { background: var(--colorNeutralBackgroundDisabled);
+  color: var(--colorNeutralForegroundDisabled); border-color: var(--colorNeutralStroke2); cursor: not-allowed; }
+.cw-button.link:disabled { background: none; }
+.cw-button[aria-busy="true"]::before { content: ""; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; }
+:focus-visible { outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.cw-skeleton { height: 16px; border-radius: var(--borderRadiusMedium); background: var(--colorNeutralStroke2); }
+.cw-skeleton + .cw-skeleton { width: 60%; }
+.cw-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.cw-badge { display: inline-flex; align-items: center; gap: var(--spacingXS); font-size: var(--fontSizeBase200);
+  line-height: var(--lineHeightBase200); padding: 1px var(--spacingSNudge); border-radius: 999px;
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1); white-space: nowrap; }
+.cw-badge .cw-icon { width: 16px; height: 16px; }
+.cw-badge.tone-warning .cw-icon { color: var(--colorPaletteMarigoldForeground2); }
+.cw-badge.tone-attention .cw-icon { color: var(--colorStatusDangerForeground1); }
+.cw-badge.tone-good .cw-icon { color: var(--colorStatusSuccessForeground1); }
+.cw-actions { display: flex; flex-wrap: wrap; gap: var(--spacingS); align-items: center; margin-top: var(--spacingS); }
+.cw-actionbar { margin-top: 0; }
+.cw-reason { flex-basis: 100%; }
+.cw-overflow { position: relative; }
+.cw-menu { position: absolute; right: 0; bottom: calc(100% + var(--spacingXS)); z-index: 2; display: flex; flex-direction: column;
+  min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: var(--spacingXS); background: var(--colorNeutralBackground1);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusMedium); box-shadow: var(--shadow16); }
+.cw-menuitem { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacingXXS); text-align: left;
+  min-height: var(--controlMinHeight); padding: var(--spacingSNudge) var(--spacingS); border: 0; border-radius: var(--borderRadiusMedium);
+  background: none; color: var(--colorNeutralForeground1); cursor: pointer; }
+.cw-menuitem:hover:not([aria-disabled="true"]) { background: var(--colorNeutralBackground3); }
+.cw-menuitem[aria-disabled="true"] { color: var(--colorNeutralForeground3); cursor: not-allowed; }
+.cw-header h1 { font-size: var(--fontSizeBase500); line-height: var(--lineHeightBase500); font-weight: var(--fontWeightSemibold); margin: 0; }
+.cw-header h1:focus { outline: none; }
+.cw-header h1:focus-visible { outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2); }
+@media (prefers-reduced-motion: no-preference) {
+  .cw-button { transition: background-color .1s ease; }
+  .cw-button[aria-busy="true"]::before { animation: cw-spin .8s linear infinite; }
+  .cw-skeleton { animation: cw-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes cw-spin { to { transform: rotate(360deg); } }
+@keyframes cw-pulse { 50% { opacity: .55; } }
+@media (forced-colors: active) {
+  .cw-box, .cw-button, .cw-badge { border-color: CanvasText; }
+  .cw-button.primary { border-color: ButtonText; }
+}

@@ -46,6 +46,7 @@ ACTIONS = {
     "review.confirm_fact": "write",
     "review.edit_fact": "write",
     "review.request_evidence": "write",
+    "review.edit_draft": "write",
     "review.approve_note": "approval",
     "intake.confirm_match": "write",
 }

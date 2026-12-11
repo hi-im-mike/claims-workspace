@@ -5,396 +5,818 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review card</title>
 <style>
-/* card-tokens: Fluent 2 token names, light and dark. */
+/* @inline card-tokens.css */
+/* card-tokens.css: Fluent 2 token names with light and dark values (plan 6.2, ADR-0019).
+   Inlined into every widget at publish (python -m claims_core.widget_build) and loaded by the workbench
+   page, so the demo palette is the brand accent in both. Colors meet WCAG 2.2 AA in both themes. */
 :root, [data-theme="light"] {
-  --colorNeutralForeground1: #242424; --colorNeutralForeground2: #424242; --colorNeutralForeground3: #616161;
-  --colorNeutralForegroundDisabled: #8a8a8a; --colorNeutralCardBackground: #fafafa;
-  --colorNeutralBackground1: #ffffff; --colorNeutralBackground3: #f5f5f5; --colorNeutralBackgroundDisabled: #f0f0f0;
-  --colorNeutralStroke1: #d1d1d1; --colorNeutralStroke2: #e0e0e0; --colorStrokeFocus2: #000000;
-  --colorBrandBackground: #006e61; --colorBrandBackgroundHover: #005a4f; --colorNeutralForegroundOnBrand: #ffffff;
-  --colorBrandForeground1: #006e61;
-  --colorPaletteMarigoldBackground1: #fdf6e7; --colorPaletteMarigoldBorder1: #f2c661; --colorPaletteMarigoldForeground2: #8a5a00;
-  --colorStatusDangerBackground1: #fdf3f4; --colorStatusDangerBorder1: #eeacb2; --colorStatusDangerForeground1: #b10e1c;
-  --colorPaletteLightGreenBackground1: #f2fbf2; --colorStatusSuccessBorder1: #9fd89f; --colorStatusSuccessForeground1: #0e700e;
-  --fontFamilyBase: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
-  --spacingS: 8px; --spacingM: 12px; --spacingL: 16px; --borderRadiusMedium: 4px; --borderRadiusLarge: 8px;
+  color-scheme: light;
+  --colorNeutralForeground1: #242424; --colorNeutralForeground2: #424242; --colorNeutralForeground3: #5c5c5c;
+  --colorNeutralForegroundDisabled: #8a8a8a; --colorNeutralForegroundOnBrand: #ffffff;
+  --colorNeutralBackground1: #ffffff; --colorNeutralBackground2: #fafafa; --colorNeutralBackground3: #f5f5f5;
+  --colorNeutralBackground4: #ebebeb; --colorNeutralBackgroundDisabled: #f0f0f0; --colorNeutralCardBackground: #fafafa;
+  --colorNeutralStroke1: #c7c7c7; --colorNeutralStroke2: #e0e0e0; --colorNeutralStrokeAccessible: #616161;
+  --colorStrokeFocus1: #ffffff; --colorStrokeFocus2: #000000;
+  --colorBrandBackground: #006e61; --colorBrandBackgroundHover: #005a4f; --colorBrandBackgroundPressed: #00483f;
+  --colorBrandBackground2: #e3f4f0; --colorBrandForeground1: #006e61; --colorBrandStroke1: #006e61;
+  --colorPaletteMarigoldBackground1: #fdf6e7; --colorPaletteMarigoldBorder1: #e0a92a; --colorPaletteMarigoldForeground2: #7a4f00;
+  --colorStatusDangerBackground1: #fdf3f4; --colorStatusDangerBorder1: #e0828b; --colorStatusDangerForeground1: #a80f1c;
+  --colorPaletteLightGreenBackground1: #f2fbf2; --colorStatusSuccessBorder1: #7cc47c; --colorStatusSuccessForeground1: #0e6b0e;
+  --colorNavBackground: #132a31; --colorNavForeground: #ffffff; --colorNavForeground2: #c8dcd9; --colorNavAccent: #a5e9d7;
+  --shadow4: 0 2px 4px rgba(0, 0, 0, .12), 0 0 2px rgba(0, 0, 0, .1);
+  --shadow16: 0 8px 16px rgba(0, 0, 0, .14), 0 0 2px rgba(0, 0, 0, .12);
 }
 [data-theme="dark"] {
-  --colorNeutralForeground1: #ffffff; --colorNeutralForeground2: #d6d6d6; --colorNeutralForeground3: #adadad;
-  --colorNeutralForegroundDisabled: #5c5c5c; --colorNeutralCardBackground: #333333;
-  --colorNeutralBackground1: #292929; --colorNeutralBackground3: #141414; --colorNeutralBackgroundDisabled: #141414;
-  --colorNeutralStroke1: #666666; --colorNeutralStroke2: #525252; --colorStrokeFocus2: #ffffff;
-  --colorBrandBackground: #2a9d8f; --colorBrandBackgroundHover: #34b3a3; --colorNeutralForegroundOnBrand: #000000;
-  --colorBrandForeground1: #5fd0c0;
-  --colorPaletteMarigoldBackground1: #3d2e0b; --colorPaletteMarigoldBorder1: #a8730f; --colorPaletteMarigoldForeground2: #f9d77c;
-  --colorStatusDangerBackground1: #3b1418; --colorStatusDangerBorder1: #a52d38; --colorStatusDangerForeground1: #f1a1a8;
-  --colorPaletteLightGreenBackground1: #0f2b0f; --colorStatusSuccessBorder1: #3b8a3b; --colorStatusSuccessForeground1: #9fd89f;
+  color-scheme: dark;
+  --colorNeutralForeground1: #ffffff; --colorNeutralForeground2: #d6d6d6; --colorNeutralForeground3: #b3b3b3;
+  --colorNeutralForegroundDisabled: #6e6e6e; --colorNeutralForegroundOnBrand: #000000;
+  --colorNeutralBackground1: #292929; --colorNeutralBackground2: #1f1f1f; --colorNeutralBackground3: #141414;
+  --colorNeutralBackground4: #0a0a0a; --colorNeutralBackgroundDisabled: #141414; --colorNeutralCardBackground: #333333;
+  --colorNeutralStroke1: #707070; --colorNeutralStroke2: #525252; --colorNeutralStrokeAccessible: #adadad;
+  --colorStrokeFocus1: #000000; --colorStrokeFocus2: #ffffff;
+  --colorBrandBackground: #3cb8a8; --colorBrandBackgroundHover: #52c7b8; --colorBrandBackgroundPressed: #2a9d8f;
+  --colorBrandBackground2: #0e2f2b; --colorBrandForeground1: #6fd6c7; --colorBrandStroke1: #6fd6c7;
+  --colorPaletteMarigoldBackground1: #3d2e0b; --colorPaletteMarigoldBorder1: #b8811a; --colorPaletteMarigoldForeground2: #f9d77c;
+  --colorStatusDangerBackground1: #3b1418; --colorStatusDangerBorder1: #c2414d; --colorStatusDangerForeground1: #f4a9b0;
+  --colorPaletteLightGreenBackground1: #0f2b0f; --colorStatusSuccessBorder1: #4a9e4a; --colorStatusSuccessForeground1: #a8dfa8;
+  --colorNavBackground: #0b1d22; --colorNavForeground: #ffffff; --colorNavForeground2: #b9d0cc; --colorNavAccent: #a5e9d7;
+  --shadow4: 0 2px 4px rgba(0, 0, 0, .4), 0 0 2px rgba(0, 0, 0, .3);
+  --shadow16: 0 8px 16px rgba(0, 0, 0, .5), 0 0 2px rgba(0, 0, 0, .3);
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: transparent; }
-body { font: 14px/20px var(--fontFamilyBase); color: var(--colorNeutralForeground1); overflow-wrap: anywhere; }
-#root { padding: var(--spacingL); background: var(--colorNeutralCardBackground); border: 1px solid var(--colorNeutralStroke2);
-  border-radius: var(--borderRadiusLarge); display: flex; flex-direction: column; gap: var(--spacingM); min-width: 0; }
-[data-mode="fullscreen"] #root { min-height: 100%; border-radius: 0; }
-h1 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
-.caption { font-size: 12px; line-height: 16px; color: var(--colorNeutralForeground3); }
-.box { border: 1px solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground3);
+:root {
+  --fontFamilyBase: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --fontFamilyMonospace: Consolas, "Courier New", ui-monospace, monospace;
+  /* Three text sizes only (plan 6.8): title 18/600, body and label 14, caption 12. */
+  --fontSizeBase200: 12px; --lineHeightBase200: 16px;
+  --fontSizeBase300: 14px; --lineHeightBase300: 20px;
+  --fontSizeBase500: 18px; --lineHeightBase500: 24px;
+  --fontWeightRegular: 400; --fontWeightSemibold: 600;
+  --spacingXXS: 2px; --spacingXS: 4px; --spacingSNudge: 6px; --spacingS: 8px; --spacingMNudge: 10px;
+  --spacingM: 12px; --spacingL: 16px; --spacingXL: 20px; --spacingXXL: 24px;
+  --borderRadiusSmall: 2px; --borderRadiusMedium: 4px; --borderRadiusLarge: 8px; --borderRadiusXLarge: 12px;
+  --strokeWidthThin: 1px; --strokeWidthThick: 2px;
+  --controlMinHeight: 32px; --targetMinSize: 24px;
+}
+
+/* Shared pieces used by widgets and the workbench page. */
+.cw-box { border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground3);
   border-radius: var(--borderRadiusMedium); padding: var(--spacingM); display: flex; gap: var(--spacingS); align-items: flex-start; }
-.box > div { min-width: 0; flex: 1; }
-.box ul { margin: 4px 0 0; padding-left: 20px; }
+.cw-box > div { min-width: 0; flex: 1; }
+.cw-box ul { margin: var(--spacingXS) 0 0; padding-left: var(--spacingXL); }
+.tone-default { background: var(--colorNeutralBackground1); border-color: var(--colorNeutralStroke2); }
+.tone-emphasis { background: var(--colorNeutralBackground3); border-color: var(--colorNeutralStroke1); }
 .tone-warning { background: var(--colorPaletteMarigoldBackground1); border-color: var(--colorPaletteMarigoldBorder1); }
 .tone-attention { background: var(--colorStatusDangerBackground1); border-color: var(--colorStatusDangerBorder1); }
 .tone-good { background: var(--colorPaletteLightGreenBackground1); border-color: var(--colorStatusSuccessBorder1); }
-.tone-default { background: var(--colorNeutralBackground1); border-color: var(--colorNeutralStroke2); }
-.icon { width: 20px; height: 20px; flex: none; fill: currentColor; }
-.tone-warning .icon { color: var(--colorPaletteMarigoldForeground2); }
-.tone-attention .icon { color: var(--colorStatusDangerForeground1); }
-.tone-good .icon { color: var(--colorStatusSuccessForeground1); }
-.due { font-weight: 600; }
-.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; padding: 0 6px;
-  border-radius: 999px; border: 1px solid var(--colorPaletteMarigoldBorder1); background: var(--colorPaletteMarigoldBackground1); }
+.cw-icon { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.tone-warning > .cw-icon { color: var(--colorPaletteMarigoldForeground2); }
+.tone-attention > .cw-icon { color: var(--colorStatusDangerForeground1); }
+.tone-good > .cw-icon { color: var(--colorStatusSuccessForeground1); }
+.tone-default > .cw-icon, .tone-emphasis > .cw-icon { color: var(--colorNeutralForeground2); }
+.cw-caption { font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); color: var(--colorNeutralForeground3); }
+.cw-button { font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacingSNudge);
+  min-height: var(--controlMinHeight); min-width: 44px; padding: 5px var(--spacingM); border-radius: var(--borderRadiusMedium);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1); font-weight: var(--fontWeightSemibold); cursor: pointer; text-decoration: none; }
+.cw-button:hover:not(:disabled) { background: var(--colorNeutralBackground3); }
+.cw-button.primary { background: var(--colorBrandBackground); border-color: transparent; color: var(--colorNeutralForegroundOnBrand); }
+.cw-button.primary:hover:not(:disabled) { background: var(--colorBrandBackgroundHover); }
+.cw-button.primary:active:not(:disabled) { background: var(--colorBrandBackgroundPressed); }
+.cw-button.subtle { border-color: transparent; background: transparent; }
+.cw-button.link { border: 0; background: none; padding: 0 var(--spacingXS); min-height: var(--targetMinSize); min-width: 0;
+  color: var(--colorBrandForeground1); text-decoration: underline; text-underline-offset: 2px; font-weight: var(--fontWeightRegular); }
+.cw-button:disabled, .cw-button[aria-disabled="true"] { background: var(--colorNeutralBackgroundDisabled);
+  color: var(--colorNeutralForegroundDisabled); border-color: var(--colorNeutralStroke2); cursor: not-allowed; }
+.cw-button.link:disabled { background: none; }
+.cw-button[aria-busy="true"]::before { content: ""; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; }
+:focus-visible { outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.cw-skeleton { height: 16px; border-radius: var(--borderRadiusMedium); background: var(--colorNeutralStroke2); }
+.cw-skeleton + .cw-skeleton { width: 60%; }
+.cw-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.cw-badge { display: inline-flex; align-items: center; gap: var(--spacingXS); font-size: var(--fontSizeBase200);
+  line-height: var(--lineHeightBase200); padding: 1px var(--spacingSNudge); border-radius: 999px;
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1); white-space: nowrap; }
+.cw-badge .cw-icon { width: 16px; height: 16px; }
+.cw-badge.tone-warning .cw-icon { color: var(--colorPaletteMarigoldForeground2); }
+.cw-badge.tone-attention .cw-icon { color: var(--colorStatusDangerForeground1); }
+.cw-badge.tone-good .cw-icon { color: var(--colorStatusSuccessForeground1); }
+.cw-actions { display: flex; flex-wrap: wrap; gap: var(--spacingS); align-items: center; margin-top: var(--spacingS); }
+.cw-actionbar { margin-top: 0; }
+.cw-reason { flex-basis: 100%; }
+.cw-overflow { position: relative; }
+.cw-menu { position: absolute; right: 0; bottom: calc(100% + var(--spacingXS)); z-index: 2; display: flex; flex-direction: column;
+  min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: var(--spacingXS); background: var(--colorNeutralBackground1);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusMedium); box-shadow: var(--shadow16); }
+.cw-menuitem { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacingXXS); text-align: left;
+  min-height: var(--controlMinHeight); padding: var(--spacingSNudge) var(--spacingS); border: 0; border-radius: var(--borderRadiusMedium);
+  background: none; color: var(--colorNeutralForeground1); cursor: pointer; }
+.cw-menuitem:hover:not([aria-disabled="true"]) { background: var(--colorNeutralBackground3); }
+.cw-menuitem[aria-disabled="true"] { color: var(--colorNeutralForeground3); cursor: not-allowed; }
+.cw-header h1 { font-size: var(--fontSizeBase500); line-height: var(--lineHeightBase500); font-weight: var(--fontWeightSemibold); margin: 0; }
+.cw-header h1:focus { outline: none; }
+.cw-header h1:focus-visible { outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2); }
+@media (prefers-reduced-motion: no-preference) {
+  .cw-button { transition: background-color .1s ease; }
+  .cw-button[aria-busy="true"]::before { animation: cw-spin .8s linear infinite; }
+  .cw-skeleton { animation: cw-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes cw-spin { to { transform: rotate(360deg); } }
+@keyframes cw-pulse { 50% { opacity: .55; } }
+@media (forced-colors: active) {
+  .cw-box, .cw-button, .cw-badge { border-color: CanvasText; }
+  .cw-button.primary { border-color: ButtonText; }
+}
+/* @end card-tokens.css */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: transparent; }
+[data-mode="fullscreen"], [data-mode="fullscreen"] body { height: 100%; }
+body { font: var(--fontSizeBase300)/var(--lineHeightBase300) var(--fontFamilyBase); color: var(--colorNeutralForeground1); overflow-wrap: anywhere; }
+#root { padding: var(--spacingL); background: var(--colorNeutralCardBackground); border: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge); display: flex; flex-direction: column; gap: var(--spacingM); min-width: 0; }
+[data-mode="fullscreen"] #root { min-height: 100%; border-radius: var(--borderRadiusLarge); }
+.due { font-weight: var(--fontWeightSemibold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--spacingXS) var(--spacingS); align-items: center; }
 ul.facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacingS); }
-ul.facts li { display: flex; flex-wrap: wrap; gap: 4px var(--spacingS); justify-content: space-between; }
+ul.facts > li { display: flex; flex-wrap: wrap; gap: var(--spacingXS) var(--spacingS); justify-content: space-between; align-items: baseline; }
+ul.facts.full > li { display: block; padding: var(--spacingM); border: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium); background: var(--colorNeutralBackground1); }
 .fact-label { color: var(--colorNeutralForeground2); }
-.fact-value { font-weight: 600; }
-blockquote { margin: 4px 0 0; padding-left: var(--spacingS); border-left: 2px solid var(--colorNeutralStroke1); width: 100%;
-  font-size: 12px; line-height: 16px; color: var(--colorNeutralForeground2); }
+.fact-value { font-weight: var(--fontWeightSemibold); }
+.fact-head { display: flex; flex-wrap: wrap; gap: var(--spacingXS) var(--spacingS); align-items: baseline; justify-content: space-between; }
+blockquote { margin: var(--spacingS) 0 0; padding-left: var(--spacingS); border-left: var(--strokeWidthThick) solid var(--colorNeutralStrokeAccessible);
+  font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); color: var(--colorNeutralForeground2); }
+.preview { margin-top: var(--spacingS); max-height: 240px; overflow: auto; white-space: pre-wrap; padding: var(--spacingS);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusMedium);
+  background: var(--colorNeutralBackground3); font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); }
 .draft { white-space: pre-wrap; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--spacingS); align-items: center; }
-button { font: inherit; min-height: 32px; min-width: 44px; padding: 5px 12px; border-radius: var(--borderRadiusMedium);
-  border: 1px solid var(--colorNeutralStroke1); background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); cursor: pointer; }
-button.primary { background: var(--colorBrandBackground); border-color: transparent; color: var(--colorNeutralForegroundOnBrand); font-weight: 600; }
-button.primary:hover:not(:disabled) { background: var(--colorBrandBackgroundHover); }
-button.link { border: 0; background: none; padding: 0 4px; min-height: 24px; color: var(--colorBrandForeground1); text-decoration: underline; }
-button:disabled { background: var(--colorNeutralBackgroundDisabled); color: var(--colorNeutralForegroundDisabled); border-color: var(--colorNeutralStroke2); cursor: not-allowed; }
-button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
-button[aria-busy="true"]::after { content: "…"; }
-.reason { width: 100%; }
-.overflow { position: relative; }
-.menu { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 1; display: flex; flex-direction: column; min-width: 200px;
-  max-width: calc(100vw - 32px); background: var(--colorNeutralBackground1); border: 1px solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusMedium); padding: 4px; }
-.menu button { border: 0; text-align: left; }
-.skeleton { height: 16px; border-radius: var(--borderRadiusMedium); background: var(--colorNeutralStroke2); }
-.skeleton + .skeleton { width: 60%; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: no-preference) { button { transition: background-color .1s; } }
+.tabs { display: flex; gap: var(--spacingL); border-bottom: var(--strokeWidthThin) solid var(--colorNeutralStroke2); flex-wrap: wrap; }
+.tab { font: inherit; border: 0; background: none; color: var(--colorNeutralForeground2); padding: var(--spacingS) var(--spacingXXS);
+  min-height: var(--controlMinHeight); border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--colorNeutralForeground1); border-bottom-color: var(--colorBrandStroke1); font-weight: var(--fontWeightSemibold); }
+.panel { display: flex; flex-direction: column; gap: var(--spacingM); }
+.field { display: flex; flex-direction: column; gap: var(--spacingXS); margin-top: var(--spacingS); }
+.field label { font-weight: var(--fontWeightSemibold); }
+.field input, .field select, .field textarea { font: inherit; color: var(--colorNeutralForeground1); background: var(--colorNeutralBackground1);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStrokeAccessible); border-radius: var(--borderRadiusMedium);
+  padding: 5px var(--spacingS); min-height: var(--controlMinHeight); max-width: 100%; }
+.field textarea { min-height: 160px; resize: vertical; width: 100%; }
+.field [aria-invalid="true"] { border-color: var(--colorStatusDangerForeground1); }
+.field-error { color: var(--colorStatusDangerForeground1); font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); }
+.required { color: var(--colorStatusDangerForeground1); }
 </style>
 </head>
 <body>
-<div id="root" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div></div>
-<div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+<div id="root" aria-busy="true"><div class="cw-skeleton"></div><div class="cw-skeleton"></div></div>
+<div id="announcer" class="cw-sr-only" role="status" aria-live="polite"></div>
 <script>
-(function () {
+/* @inline card-runtime.js */
+/* card-runtime.js: shared runtime for single-file card widgets (plan 6.2, 6.3, 6.8).
+   Inlined into every widget at publish (python -m claims_core.widget_build), so a published widget has no
+   external files. It speaks the MCP Apps bridge over postMessage JSON-RPC, which both the workbench card
+   host and Teams implement, and builds the standard card UX: loading, empty, success, error and stale
+   states, the in-widget confirm step, disabled-with-reason actions, the overflow menu, focus restore and
+   one polite role="status" announcer.
+   The runtime makes no network calls and keeps no storage; data and actions go through the host. */
+var CardRuntime = (function () {
   "use strict";
 
-  // Interim bridge for the MCP Apps protocol. The UI milestone's card-runtime.js replaces this block
-  // when it is inlined at publish; keep the same surface: start, callTool, onView, requestDisplayMode, openLink.
-  var runtime = (function () {
-    var nextId = 1, pending = {}, viewHandlers = [], contextHandlers = [], host = { context: {}, capabilities: {} };
-    function post(msg) { window.parent.postMessage(Object.assign({ jsonrpc: "2.0" }, msg), "*"); }
-    function request(method, params, timeoutMs) {
-      var id = nextId++;
-      return new Promise(function (resolve, reject) {
-        var timer = setTimeout(function () { delete pending[id]; reject(new Error("timeout")); }, timeoutMs || 15000);
-        pending[id] = function (msg) { clearTimeout(timer); msg.error ? reject(new Error(msg.error.message || "error")) : resolve(msg.result); };
-        post({ id: id, method: method, params: params || {} });
-      });
-    }
-    function notify(method, params) { post({ method: method, params: params || {} }); }
-    function emitView(view) { if (view) viewHandlers.forEach(function (fn) { fn(view); }); }
-    function setContext(ctx) {
-      host.context = Object.assign({}, host.context, ctx || {});
-      contextHandlers.forEach(function (fn) { fn(host.context); });
-    }
-    window.addEventListener("message", function (event) {
-      if (event.source !== window.parent) return;
-      var msg = event.data;
-      if (!msg || msg.jsonrpc !== "2.0") return;
-      if (msg.id != null && pending[msg.id]) { var done = pending[msg.id]; delete pending[msg.id]; done(msg); return; }
-      var p = msg.params || {};
-      if (msg.method === "ui/notifications/tool-result") emitView(p.structuredContent || p.toolOutput);
-      else if (msg.method === "x-claims/notifications/view-patched") emitView(p.view);
-      else if (msg.method === "ui/notifications/host-context-changed") setContext(p);
-    });
-    var lastHeight = 0;
-    new ResizeObserver(function () {
-      var h = Math.ceil(document.getElementById("root").getBoundingClientRect().height);
-      if (h !== lastHeight) { lastHeight = h; notify("ui/notifications/size-changed", { height: h }); }
-    }).observe(document.getElementById("root"));
-    return {
-      host: host,
-      start: function () {
-        return request("ui/initialize", { appInfo: { name: "claims-review-card", version: "1" }, appCapabilities: {} })
-          .then(function (result) {
-            host.capabilities = (result && result.hostCapabilities) || {};
-            setContext((result && result.hostContext) || {});
-            notify("ui/notifications/initialized");
-            return result;
-          });
-      },
-      callTool: function (name, args) { return request("tools/call", { name: name, arguments: args || {} }, 20000); },
-      onView: function (fn) { viewHandlers.push(fn); },
-      onContext: function (fn) { contextHandlers.push(fn); },
-      requestDisplayMode: function (mode) { return request("ui/request-display-mode", { mode: mode }); },
-      openLink: function (url) { return request("ui/open-link", { url: url }); }
-    };
-  })();
+  // ---- bridge -----------------------------------------------------------------------------------
+  var nextId = 1, pending = {}, viewHandlers = [], contextHandlers = [];
+  var host = { context: {}, capabilities: {}, connected: false };
 
+  function post(msg) { window.parent.postMessage(Object.assign({ jsonrpc: "2.0" }, msg), "*"); }
+  function request(method, params, timeoutMs) {
+    var id = nextId++;
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { delete pending[id]; reject(new Error("timeout")); }, timeoutMs || 15000);
+      pending[id] = function (msg) {
+        clearTimeout(timer);
+        if (msg.error) reject(new Error(msg.error.message || "error")); else resolve(msg.result);
+      };
+      post({ id: id, method: method, params: params || {} });
+    });
+  }
+  function notify(method, params) { post({ method: method, params: params || {} }); }
+  function emitView(view) { if (view && typeof view === "object") viewHandlers.forEach(function (fn) { fn(view); }); }
+  function setContext(ctx) {
+    host.context = Object.assign({}, host.context, ctx || {});
+    contextHandlers.forEach(function (fn) { fn(host.context); });
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) return;
+    var msg = event.data;
+    if (!msg || msg.jsonrpc !== "2.0") return;
+    if (msg.id != null && !msg.method) {
+      var done = pending[msg.id];
+      if (done) { delete pending[msg.id]; done(msg); }
+      return;
+    }
+    var p = msg.params || {};
+    if (msg.method === "ui/notifications/tool-result") emitView(p.structuredContent || p.toolOutput);
+    else if (msg.method === "x-claims/notifications/view-patched") emitView(p.view);
+    else if (msg.method === "ui/notifications/host-context-changed") setContext(p);
+    else if (msg.id != null) post({ id: msg.id, error: { code: -32601, message: "method not found" } });
+  });
+
+  var lastHeight = 0;
+  function observeSize() {
+    var root = document.getElementById("root");
+    if (!root || typeof ResizeObserver === "undefined") return;
+    new ResizeObserver(function () {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (h !== lastHeight) { lastHeight = h; notify("ui/notifications/size-changed", { height: h }); }
+    }).observe(root);
+  }
+
+  var bridge = {
+    host: host,
+    start: function (appInfo) {
+      observeSize();
+      return request("ui/initialize", { protocolVersion: "2025-06-18", appInfo: appInfo || { name: "claims-card", version: "1" },
+                                        appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } })
+        .then(function (result) {
+          host.capabilities = (result && result.hostCapabilities) || {};
+          host.connected = true;
+          setContext((result && result.hostContext) || {});
+          notify("ui/notifications/initialized");
+          return result;
+        });
+    },
+    callTool: function (name, args) { return request("tools/call", { name: name, arguments: args || {} }, 20000); },
+    onView: function (fn) { viewHandlers.push(fn); },
+    onContext: function (fn) { contextHandlers.push(fn); },
+    requestDisplayMode: function (mode) { return request("ui/request-display-mode", { mode: mode }); },
+    openLink: function (url) { return request("ui/open-link", { url: url }); },
+    livePush: function () { return !!(host.capabilities || {})["x-claims/view-patched"]; }
+  };
+
+  // ---- helpers ----------------------------------------------------------------------------------
+  // Fluent System Icons (20 regular), inline so resourceDomains stays empty.
   var ICONS = {
     info: "M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 5.5a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .5-.5Zm0-2.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Z",
     warning: "M8.68 2.79a1.5 1.5 0 0 1 2.64 0l6.5 11.99A1.5 1.5 0 0 1 16.5 17h-13a1.5 1.5 0 0 1-1.32-2.22l6.5-12ZM10 7a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 1 0v-4A.5.5 0 0 0 10 7Zm0 6.25a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z",
     attention: "M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 4a.5.5 0 0 0-.5.5v4.5a.5.5 0 0 0 1 0V6.5A.5.5 0 0 0 10 6Zm0 6.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z",
-    good: "M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm3.36 5.65a.5.5 0 0 0-.71 0L9 11.3 7.35 9.65a.5.5 0 1 0-.7.7l2 2a.5.5 0 0 0 .7 0l4-4a.5.5 0 0 0 0-.7Z"
+    good: "M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm3.36 5.65a.5.5 0 0 0-.71 0L9 11.3 7.35 9.65a.5.5 0 1 0-.7.7l2 2a.5.5 0 0 0 .7 0l4-4a.5.5 0 0 0 0-.7Z",
+    clock: "M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm-.5 2a.5.5 0 0 1 .5.5V10h2.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5Z",
+    document: "M6 2a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7.41a1.5 1.5 0 0 0-.44-1.06l-3.91-3.91A1.5 1.5 0 0 0 10.59 2H6ZM5 4a1 1 0 0 1 1-1h4v3.5c0 .83.67 1.5 1.5 1.5H15v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4Zm9.8 3h-3.3a.5.5 0 0 1-.5-.5V3.2L14.8 7Z",
+    more: "M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z",
+    expand: "M11.5 3a.5.5 0 0 0 0 1h3.8l-4.15 4.15a.5.5 0 0 0 .7.7L16 4.71V8.5a.5.5 0 0 0 1 0v-5a.5.5 0 0 0-.5-.5h-5ZM4 15.3V11.5a.5.5 0 0 0-1 0v5c0 .28.22.5.5.5h5a.5.5 0 0 0 0-1H4.7l4.15-4.15a.5.5 0 0 0-.7-.7L4 15.29Z"
   };
-  var TONE_LABEL = { warning: "Warning", attention: "Needs attention", good: "Done", default: "Status", emphasis: "Note" };
-
-  var state = { view: null, mode: "inline", expandedFacts: false, menuOpen: false, confirming: null, busy: null, error: null };
+  var TONE_ICON = { warning: "warning", attention: "attention", good: "good", "default": "info", emphasis: "info" };
+  var TONE_LABEL = { warning: "Warning", attention: "Needs attention", good: "Done", "default": "Status", emphasis: "Note" };
 
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function icon(tone) {
-    var path = ICONS[tone] || ICONS.info;
-    return '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="' + path + '"/></svg>';
+  function icon(name) {
+    return '<svg class="cw-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="' +
+      (ICONS[name] || ICONS.info) + '"/></svg>';
   }
-  function box(tone, inner) {
-    return '<div class="box tone-' + esc(tone) + '">' + icon(tone) + '<div><span class="sr-only">' +
-      esc(TONE_LABEL[tone] || "") + ': </span>' + inner + "</div></div>";
+  // A status container: never color alone, always an icon and a (screen-reader) text label.
+  function box(tone, inner, extraClass) {
+    tone = tone || "default";
+    return '<div class="cw-box tone-' + esc(tone) + (extraClass ? " " + esc(extraClass) : "") + '">' + icon(TONE_ICON[tone]) +
+      '<div><span class="cw-sr-only">' + esc(TONE_LABEL[tone] || "") + ": </span>" + inner + "</div></div>";
   }
-  function words(key) { return String(key).replace(/^(flag:)/, "").replace(/_/g, " "); }
+  function badge(tone, text) {
+    return '<span class="cw-badge tone-' + esc(tone) + '">' + icon(TONE_ICON[tone] || "info") + esc(text) + "</span>";
+  }
+  function words(key) { return String(key == null ? "" : key).replace(/^flag:/, "").replace(/_/g, " "); }
   function fmtDate(iso) {
     if (!iso) return "";
-    var d = new Date(iso + "T00:00:00");
-    return isNaN(d) ? iso : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    var d = new Date(String(iso).slice(0, 10) + "T00:00:00");
+    return isNaN(d) ? String(iso) : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   }
+  function fmtTime(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    return isNaN(d) ? "" : d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  function actionId() {
+    var bytes = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    return "act-" + Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function slug(key) { return String(key).replace(/[^\w-]/g, "-"); }
+
+  // ---- card UX ------------------------------------------------------------------------------------
+  // opts: { appInfo, title(view), body(view, ui) -> html, bodyKeys: [actions rendered in the body, kept out
+  //         of the action bar], onLocal(key, el, ui) -> true if handled, argsFor(key, el, args, ui),
+  //         onResult(key, args, result, ui) -> true if handled, afterRender(ui) }
+  function createCard(opts) {
+    opts = opts || {};
+    var state = { view: null, mode: "inline", menuOpen: false, confirming: null, busy: null, error: null, focus: null };
+    var ui;
+
+    function announce(text) {
+      var el = document.getElementById("announcer");
+      if (!el || !text) return;
+      el.textContent = "";
+      setTimeout(function () { el.textContent = text; }, 30);
+    }
+    function actionsByKey(view) {
+      var map = {};
+      ((view || {}).actions || []).forEach(function (a) { map[a.key] = a; });
+      return map;
+    }
+    function focusKey(el) {
+      if (!el || !el.getAttribute) return null;
+      var key = el.getAttribute("data-action") || (el.id ? "#" + el.id : null);
+      return key ? key + "|" + (el.getAttribute("data-id") || "") : null;
+    }
+    function findFocus(key) {
+      if (!key) return null;
+      var parts = key.split("|"), root = document.getElementById("root");
+      if (parts[0].charAt(0) === "#") return document.getElementById(parts[0].slice(1));
+      var sel = '[data-action="' + parts[0].replace(/"/g, "") + '"]' + (parts[1] ? '[data-id="' + parts[1].replace(/"/g, "") + '"]' : "");
+      return root.querySelector(sel);
+    }
+
+    function button(action, cls, attrs) {
+      var busy = state.busy === action.key;
+      var disabled = !action.enabled || !!state.busy;
+      var reasonId = action.reason && !action.enabled ? "reason-" + slug(action.key) : "";
+      return '<button type="button" class="cw-button ' + (cls || "") + '" data-action="' + esc(action.key) + '"' +
+        (attrs || "") + (disabled ? " disabled" : "") + (busy ? ' aria-busy="true"' : "") +
+        (reasonId ? ' aria-describedby="' + reasonId + '"' : "") + ">" + esc(action.label) + "</button>";
+    }
+
+    function renderStatus(view) {
+      var s = view.status || {};
+      if (state.error) {
+        var recover = state.error.code === "claim_version_changed" || state.error.code === "review_not_current"
+          ? '<button type="button" class="cw-button" data-action="card.get_view">Review latest version</button>'
+          : '<button type="button" class="cw-button" data-action="local.retry">Try again</button>';
+        return box("attention", "<strong>" + esc(state.error.message) + '</strong><div class="cw-actions">' + recover + "</div>");
+      }
+      if (s.state === "loading") {
+        return '<div aria-hidden="true"><div class="cw-skeleton"></div><div class="cw-skeleton"></div></div>' +
+          '<span class="cw-sr-only">' + esc(s.message || "Loading") + "</span>";
+      }
+      if (s.state === "empty") return box(s.tone || "default", esc(s.message || "Nothing to review yet"));
+      if (s.state === "stale") {
+        return box("warning", esc(s.message || "Live updates paused") + '<div class="cw-actions">' +
+          '<button type="button" class="cw-button" data-action="card.get_view">Refresh</button></div>');
+      }
+      if (s.state === "error") {
+        var rec = s.recovery_action ? '<div class="cw-actions"><button type="button" class="cw-button" data-action="' +
+          esc(s.recovery_action) + '">' + esc(s.recovery_action === "card.get_view" ? "Review latest version" : "Try again") +
+          "</button></div>" : "";
+        return box("attention", esc(s.message || "Something went wrong") + rec);
+      }
+      if (s.message) return box(s.tone || (s.state === "success" ? "good" : "default"), esc(s.message));
+      return "";
+    }
+
+    function renderConfirm(view) {
+      var a = actionsByKey(view)[state.confirming];
+      if (!a) return "";
+      return '<div class="cw-confirm" role="group" aria-labelledby="confirm-title">' +
+        box("warning", '<strong id="confirm-title" tabindex="-1">' + esc(a.label) + "?</strong><div>" + esc(a.confirm_summary || "") +
+        '</div><div class="cw-actions">' + button(a, "primary", ' data-confirmed="1"') +
+        '<button type="button" class="cw-button" data-action="local.cancel-confirm">Keep reviewing</button></div>') + "</div>";
+    }
+
+    function primaryKeys(view) {
+      var keys = actionsByKey(view);
+      var canExpand = state.mode === "inline" && ((host.context.availableDisplayModes || []).indexOf("fullscreen") >= 0 ||
+        !host.context.availableDisplayModes);
+      return (((view.card || {}).primary_actions || {})[state.mode] || []).filter(function (k) {
+        if (k === "card.expand") return canExpand && !!keys[k];
+        return !!keys[k];
+      }).slice(0, 2);
+    }
+
+    function renderActions(view) {
+      if (state.confirming) return renderConfirm(view);
+      var keys = actionsByKey(view);
+      var primary = primaryKeys(view);
+      var hidden = (opts.bodyKeys || []).concat(["card.expand", "card.open_in_workbench"]);
+      var rest = (view.actions || []).filter(function (a) {
+        return primary.indexOf(a.key) < 0 && hidden.indexOf(a.key) < 0 && !(a.key === "card.get_view" && bridge.livePush() && state.mode === "fullscreen");
+      });
+      if (view.open_link && keys["card.open_in_workbench"] && primary.indexOf("card.open_in_workbench") < 0) rest.push(keys["card.open_in_workbench"]);
+      var html = primary.map(function (k, i) { return button(keys[k], i === 0 ? "primary" : ""); }).join("");
+      if (rest.length) {
+        html += '<div class="cw-overflow"><button type="button" class="cw-button subtle" data-action="local.menu" aria-haspopup="menu"' +
+          ' aria-expanded="' + state.menuOpen + '" aria-controls="cw-menu" aria-label="More actions"' + (state.busy ? " disabled" : "") +
+          ">" + icon("more") + "</button>" +
+          (state.menuOpen ? '<div class="cw-menu" id="cw-menu" role="menu" aria-label="More actions">' + rest.map(function (a) {
+            var label = esc(a.label) + (!a.enabled && a.reason ? '<span class="cw-caption">' + esc(a.reason) + "</span>" : "");
+            return '<button type="button" role="menuitem" tabindex="-1" class="cw-menuitem" data-action="' + esc(a.key) + '"' +
+              (a.enabled ? "" : ' aria-disabled="true"') + ">" + label + "</button>";
+          }).join("") + "</div>" : "") + "</div>";
+      }
+      var reasons = primary.map(function (k) { return keys[k]; }).filter(function (a) { return !a.enabled && a.reason; })
+        .map(function (a) {
+          return '<div class="cw-caption cw-reason" id="reason-' + slug(a.key) + '">' + esc(a.label) + ": " + esc(a.reason) + "</div>";
+        }).join("");
+      return html ? '<div class="cw-actions cw-actionbar">' + html + reasons + "</div>" : "";
+    }
+
+    function render() {
+      var root = document.getElementById("root");
+      var view = state.view;
+      if (!view) return;
+      var active = document.activeElement;
+      var key = state.focus || (root.contains(active) ? focusKey(active) : null);
+      var sel = !state.focus && active && active.tagName === "TEXTAREA" ? [active.selectionStart, active.selectionEnd] : null;
+      state.focus = null;
+      var ctx = host.context || {};
+      var title = (opts.title && opts.title(view)) || (view.card && (view.card.title || (view.card.params || {}).title)) || "Review";
+      var claim = view.claim && ctx.hostClaimHeader !== true
+        ? '<div class="cw-caption">' + esc(view.claim.label || view.claim.claim_id) + "</div>" : "";
+      root.setAttribute("aria-busy", view.status && view.status.state === "loading" ? "true" : "false");
+      root.innerHTML = '<header class="cw-header"><h1 id="card-title" tabindex="-1">' + esc(title) + "</h1>" + claim + "</header>" +
+        renderStatus(view) + (opts.body ? opts.body(view, ui) : "") + renderActions(view);
+      var target = findFocus(key);
+      if (target && !target.disabled) {
+        target.focus();
+        if (sel && target.setSelectionRange) target.setSelectionRange(sel[0], sel[1]);
+      } else if (key) document.getElementById("card-title").focus();
+      if (opts.afterRender) opts.afterRender(ui);
+    }
+
+    function setView(view) {
+      if (!view || view.view_version == null) return;
+      if (state.view && view.view_version < state.view.view_version) return;
+      var prev = state.view;
+      state.view = view;
+      if (state.confirming && !(actionsByKey(view)[state.confirming] || {}).enabled) state.confirming = null;
+      render();
+      var po = (prev && prev.obligation) || {}, no = view.obligation || {};
+      var ps = (prev && prev.status) || {}, ns = view.status || {};
+      if (prev && po.due !== no.due && no.due) announce("Due date changed to " + fmtDate(no.due));
+      else if (prev && String(po.blockers || []) !== String(no.blockers || [])) announce((no.blockers || []).length ? "Open items changed" : "Open items cleared");
+      else if ((!prev || ps.state !== ns.state || ps.message !== ns.message) && ns.message) announce(ns.message);
+    }
+
+    function run(key, args, retryOf) {
+      var callArgs = Object.assign({}, args || {});
+      if (!callArgs.action_id && key.indexOf("card.") !== 0) callArgs.action_id = actionId();
+      state.busy = key;
+      state.menuOpen = false;
+      state.error = null;
+      render();
+      return bridge.callTool(key, callArgs).then(function (result) {
+        state.busy = null;
+        result = result || {};
+        var text = ((result.content || [])[0] || {}).text || "";
+        var sc = result.structuredContent || {};
+        if (result.isError) {
+          state.error = { message: text || "That didn't work", code: sc.error, retry: [key, callArgs] };
+          if (sc.view && sc.view.view_version != null) setView(sc.view); else render();
+          announce(state.error.message);
+          return;
+        }
+        if (opts.onResult && opts.onResult(key, callArgs, result, ui)) { render(); return; }
+        var view = sc.view || (sc.view_version != null ? sc : null);
+        if (view) setView(view); else render();
+        if (text) announce(text);
+      }).catch(function (err) {
+        state.busy = null;
+        var msg = err && err.message === "timeout" ? "No response from the workbench" : "The workbench couldn't complete that";
+        state.error = { message: msg, retry: [key, callArgs] };
+        render();
+        announce(msg);
+      });
+    }
+
+    function closeMenu(refocus) {
+      state.menuOpen = false;
+      if (refocus) state.focus = "local.menu|";
+      render();
+    }
+
+    document.addEventListener("click", function (event) {
+      var el = event.target.closest ? event.target.closest("[data-action]") : null;
+      if (state.menuOpen && (!el || !el.closest(".cw-overflow"))) closeMenu(false);
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      var key = el.getAttribute("data-action");
+      var view = state.view || {};
+      if (key === "local.menu") {
+        state.menuOpen = !state.menuOpen;
+        render();
+        if (state.menuOpen) { var first = document.querySelector('.cw-menu [role="menuitem"]'); if (first) first.focus(); }
+        return;
+      }
+      if (key === "local.cancel-confirm") { var back = state.confirming; state.confirming = null; state.focus = back + "|"; render(); return; }
+      if (key === "local.retry") {
+        var r = state.error && state.error.retry;
+        state.error = null;
+        if (r) run(r[0], r[1]); else render();
+        return;
+      }
+      if (opts.onLocal && key.indexOf("local.") === 0) { opts.onLocal(key, el, ui); return; }
+      if (key === "card.expand") { bridge.requestDisplayMode("fullscreen").catch(function () {}); return; }
+      if (key === "card.open_in_workbench") { if (view.open_link) bridge.openLink(view.open_link).catch(function () {}); return; }
+      var action = actionsByKey(view)[key] || { key: key };
+      var args = Object.assign({}, action.args || {});
+      if (opts.argsFor && opts.argsFor(key, el, args, ui) === false) return;
+      var needsConfirm = ((view.card || {}).confirm || []).indexOf(key) >= 0;
+      if (needsConfirm && !el.hasAttribute("data-confirmed")) {
+        state.confirming = key;
+        state.menuOpen = false;
+        render();
+        var t = document.getElementById("confirm-title");
+        if (t) t.focus();
+        return;
+      }
+      if (needsConfirm) state.confirming = null;
+      run(key, args);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.confirming) {
+        var back = state.confirming; state.confirming = null; state.focus = back + "|"; render(); return;
+      }
+      if (!state.menuOpen) return;
+      var items = Array.prototype.slice.call(document.querySelectorAll('.cw-menu [role="menuitem"]'));
+      var i = items.indexOf(document.activeElement);
+      if (event.key === "Escape" || event.key === "Tab") { if (event.key === "Escape") event.preventDefault(); closeMenu(event.key === "Escape"); }
+      else if (event.key === "ArrowDown" && items.length) { event.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (event.key === "ArrowUp" && items.length) { event.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (event.key === "Home" && items.length) { event.preventDefault(); items[0].focus(); }
+      else if (event.key === "End" && items.length) { event.preventDefault(); items[items.length - 1].focus(); }
+    });
+
+    bridge.onContext(function (ctx) {
+      document.documentElement.setAttribute("data-theme", ctx.theme === "dark" ? "dark" : "light");
+      state.mode = ctx.displayMode === "fullscreen" ? "fullscreen" : "inline";
+      document.documentElement.setAttribute("data-mode", state.mode);
+      render();
+    });
+    bridge.onView(setView);
+
+    ui = {
+      state: state, render: render, run: run, announce: announce, setView: setView, actionsByKey: actionsByKey,
+      button: button, mode: function () { return state.mode; }, focusLater: function (key) { state.focus = key; }
+    };
+
+    function start() {
+      return bridge.start(opts.appInfo).catch(function () {
+        if (!state.view) {
+          state.view = { view_version: 0, audience: "workbench", card: { card_id: "", card_sha: "" },
+                         status: { state: "error", message: "This card couldn't connect to the host" } };
+        }
+        render();
+      });
+    }
+    ui.start = start;
+    return ui;
+  }
+
+  return {
+    bridge: bridge, createCard: createCard, esc: esc, icon: icon, box: box, badge: badge, words: words,
+    fmtDate: fmtDate, fmtTime: fmtTime, actionId: actionId, slug: slug
+  };
+})();
+/* @end card-runtime.js */
+</script>
+<script>
+(function () {
+  "use strict";
+  var R = CardRuntime, esc = R.esc;
+  var local = { tab: "overview", moreFacts: false, editing: null, editValue: null, editError: null, previews: {}, draft: null, draftFor: null };
+  var TABS = [["overview", "Overview"], ["evidence", "Evidence"], ["note", "Note"]];
+
   function fmtValue(v) {
     if (v === true) return "Yes";
     if (v === false) return "No";
-    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return R.fmtDate(v);
     return v == null || v === "" ? "Not found" : v;
   }
-  function announce(text) { document.getElementById("announcer").textContent = text; }
-
-  function actionsByKey(view) {
-    var map = {};
-    (view.actions || []).forEach(function (a) { map[a.key] = a; });
-    return map;
+  function item(code) {
+    var m = /^(.*)_through_(\d{4}-\d{2}-\d{2})$/.exec(String(code));
+    if (m) return R.words(m[1]) + " evidence through " + R.fmtDate(m[2]);
+    var known = { employer_payroll_pending: "Employer payroll not on file" };
+    return known[code] || R.words(code).replace(/^./, function (c) { return c.toUpperCase(); });
   }
-
-  function button(action, cls) {
-    var busy = state.busy === action.key;
-    var disabled = !action.enabled || !!state.busy;
-    var reasonId = action.reason && !action.enabled ? "reason-" + action.key.replace(/\W/g, "-") : "";
-    return '<button type="button" class="' + (cls || "") + '" data-action="' + esc(action.key) + '"' +
-      (disabled ? " disabled" : "") + (busy ? ' aria-busy="true"' : "") +
-      (reasonId ? ' aria-describedby="' + reasonId + '"' : "") + ">" + esc(action.label) + "</button>";
+  function factBadge(f) {
+    var s = { proposed: ["warning", "Proposed"], verified: ["good", "Confirmed"], edited: ["good", "Corrected"], rejected: ["attention", "Rejected"] }[f.status];
+    return s ? R.badge(s[0], s[1]) : "";
   }
+  function proposed(view) { return (view.facts || []).filter(function (f) { return f.status === "proposed"; }); }
 
-  function renderStatus(view) {
-    var s = view.status || {};
-    if (state.error) {
-      return box("attention", "<strong>" + esc(state.error.message) + '</strong><div class="actions">' +
-        '<button type="button" data-action="local.retry">Try again</button></div>');
-    }
-    if (s.state === "loading") return '<div class="skeleton"></div><div class="skeleton"></div>';
-    if (s.state === "empty") return box("default", esc(s.message || "No facts proposed yet"));
-    if (s.state === "stale") {
-      return box("warning", esc(s.message || "Live updates paused") +
-        '<div class="actions"><button type="button" data-action="card.get_view">Refresh</button></div>');
-    }
-    if (s.state === "error") {
-      var rec = s.recovery_action ? '<div class="actions"><button type="button" data-action="' + esc(s.recovery_action) +
-        '">' + esc(s.recovery_action === "card.get_view" ? "Review latest version" : "Try again") + "</button></div>" : "";
-      return box("attention", esc(s.message || "Something went wrong") + rec);
-    }
-    if (s.message) return box(s.tone || (s.state === "success" ? "good" : "default"), esc(s.message));
-    return "";
-  }
-
-  function renderObligation(view) {
+  function obligation(view) {
     var o = view.obligation;
     if (!o) return "";
     var params = (view.card && view.card.params) || {};
-    var label = o.label || params.obligation_label || "Due";
-    var due = o.due ? '<span class="due">' + esc(fmtDate(o.due)) + "</span>" : '<span class="due">No date yet</span>';
-    var prov = o.provisional ? ' <span class="badge">' + icon("warning") + "Provisional, facts not yet confirmed</span>" : "";
-    var rule = o.rule_id ? '<div class="caption">' + esc(o.rule_id) + (o.outcome ? " · " + esc(words(o.outcome)) : "") + "</div>" : "";
-    var html = box("emphasis", "<div>" + esc(label) + ": " + due + prov + "</div>" + rule);
-    var blockers = (o.blockers || []).concat((o.needs || []).map(function (n) { return "needs " + n; }));
-    if (blockers.length) {
-      html += box("warning", "<strong>Open items</strong><ul>" + blockers.map(function (b) { return "<li>" + esc(words(b)) + "</li>"; }).join("") + "</ul>");
+    var due = o.due ? '<span class="due">' + esc(R.fmtDate(o.due)) + "</span>" : '<span class="due">No date yet</span>';
+    var prov = o.provisional ? " " + R.badge("warning", "Provisional, facts not yet confirmed") : "";
+    var rule = o.rule_id ? '<div class="cw-caption">' + esc(o.rule_id) + (o.outcome ? " · " + esc(R.words(o.outcome)) : "") +
+      (o.rule_version ? " · " + esc(o.rule_version) : "") + "</div>" : "";
+    var html = R.box("emphasis", '<div class="row"><span>' + esc(o.label || params.obligation_label || "Due") + ": " + due + "</span>" + prov + "</div>" + rule);
+    var open = (o.blockers || []).concat(o.needs || []);
+    if (open.length) {
+      html += R.box("warning", "<strong>Open items</strong><ul>" + open.map(function (b) { return "<li>" + esc(item(b)) + "</li>"; }).join("") + "</ul>");
     }
-    if ((o.labels || []).indexOf("compliance_to_confirm") >= 0) html += box("warning", "Compliance to confirm");
+    if ((o.labels || []).indexOf("compliance_to_confirm") >= 0) html += R.box("warning", "Compliance to confirm this date");
     return html;
   }
 
-  function renderFacts(view) {
+  function flags(view) { return (view.flags || []).map(function (f) { return R.box("warning", esc(f.message)); }).join(""); }
+
+  function summaryFacts(view) {
     var facts = view.facts || [];
     if (!facts.length) return "";
-    var full = state.mode === "fullscreen";
-    var shown = full || state.expandedFacts ? facts : facts.slice(0, 3);
-    var keys = actionsByKey(view);
-    var items = shown.map(function (f) {
-      var cite = "";
-      if (full && f.citation) {
-        var open = keys["card.open_document"] ? ' <button type="button" class="link" data-action="card.open_document" data-doc="' +
-          esc(f.citation.document_id) + '" data-page="' + esc(f.citation.page) + '">Open page ' + esc(f.citation.page) + "</button>" : "";
-        cite = "<blockquote>" + esc(f.citation.quote) + '<div class="caption">' + esc(f.citation.document_id) + open + "</div></blockquote>";
+    var shown = local.moreFacts ? facts : facts.slice(0, 3);
+    var more = facts.length > 3 ? '<button type="button" class="cw-button link" data-action="local.more-facts" aria-expanded="' +
+      local.moreFacts + '">' + (local.moreFacts ? "Show fewer facts" : "Show " + (facts.length - 3) + " more facts") + "</button>" : "";
+    return '<section aria-label="Facts"><ul class="facts">' + shown.map(function (f) {
+      return '<li><span class="fact-label">' + esc(f.label) + '</span><span class="row"><span class="fact-value">' +
+        esc(fmtValue(f.value)) + "</span>" + factBadge(f) + "</span></li>";
+    }).join("") + "</ul>" + more + "</section>";
+  }
+
+  function draftLine(view) {
+    var d = view.draft;
+    if (!d || !d.status) return "";
+    var text = { prepared: "Draft note ready for review", approved: "Note approved, waiting for write-back",
+                 voided: "Approval voided, review the latest draft", written: "Note written to the claim" }[d.status];
+    return text ? '<div class="cw-caption">' + esc(text) + "</div>" : "";
+  }
+
+  function editField(f) {
+    var v = local.editValue == null ? f.value : local.editValue;
+    var describe = local.editError ? ' aria-describedby="edit-error" aria-invalid="true"' : "";
+    var input;
+    if (typeof f.value === "boolean") {
+      input = '<select id="edit-value" required' + describe + ">" + [["true", "Yes"], ["false", "No"]].map(function (o) {
+        return '<option value="' + o[0] + '"' + (String(v) === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+      }).join("") + "</select>";
+    } else {
+      var type = typeof f.value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.value) ? "date" : "text";
+      input = '<input id="edit-value" type="' + type + '" required value="' + esc(v == null ? "" : v) + '"' + describe + ">";
+    }
+    return '<div class="field"><label for="edit-value">Corrected value for ' + esc(f.label) +
+      ' <span class="required" aria-hidden="true">*</span></label>' + input +
+      (local.editError ? '<div class="field-error" id="edit-error">' + esc(local.editError) + "</div>" : "") +
+      '<div class="cw-actions"><button type="button" class="cw-button primary" data-action="review.edit_fact" data-id="' + esc(f.fact_id) + '">Save correction</button>' +
+      '<button type="button" class="cw-button" data-action="local.cancel-edit" data-id="' + esc(f.fact_id) + '">Cancel</button></div></div>';
+  }
+
+  function evidence(view, ui) {
+    var facts = view.facts || [];
+    if (!facts.length) return R.box("default", "No facts proposed yet");
+    var keys = ui.actionsByKey(view), busy = ui.state.busy;
+    var confirm = keys["review.confirm_fact"], edit = keys["review.edit_fact"], open = keys["card.open_document"];
+    var items = facts.map(function (f) {
+      var c = f.citation, id = f.fact_id || f.name, sr = '<span class="cw-sr-only"> ' + esc(f.label) + "</span>";
+      var cite = c ? "<blockquote>" + esc(c.quote) + '<div class="row cw-caption">' + R.icon("document") + "<span>" + esc(c.document_id) +
+        (c.page ? ", page " + esc(c.page) : "") + "</span>" + (open && open.enabled && c.page
+          ? '<button type="button" class="cw-button link" data-action="card.open_document" data-id="' + esc(id) + '" data-doc="' +
+            esc(c.document_id) + '" data-page="' + esc(c.page) + '"' + (busy ? " disabled" : "") + ">Preview page" + sr + "</button>" : "") + "</div></blockquote>" : "";
+      var pv = c && local.previews[c.document_id + "|" + c.page];
+      var preview = pv != null ? '<div class="preview" role="region" tabindex="0" aria-label="' + esc(c.document_id) + ", page " + esc(c.page) +
+        '">' + esc(pv || "No text was indexed for this page.") + "</div>" : "";
+      var acts = "";
+      if (local.editing === id) acts = editField(f);
+      else {
+        if (f.status === "proposed" && confirm && confirm.enabled) {
+          acts += '<button type="button" class="cw-button" data-action="review.confirm_fact" data-id="' + esc(id) + '"' +
+            (busy ? " disabled" : "") + (busy === "review.confirm_fact" ? ' aria-busy="true"' : "") + ">Confirm" + sr + "</button>";
+        }
+        if (edit && edit.enabled && f.status !== "rejected") {
+          acts += '<button type="button" class="cw-button subtle" data-action="local.edit" data-id="' + esc(id) + '"' +
+            (busy ? " disabled" : "") + ">Correct" + sr + "</button>";
+        }
+        acts = acts ? '<div class="cw-actions">' + acts + "</div>" : "";
       }
-      return '<li><span class="fact-label">' + esc(f.label) + '</span><span><span class="fact-value">' + esc(fmtValue(f.value)) +
-        '</span> <span class="caption">' + esc(f.status) + "</span></span>" + cite + "</li>";
+      return '<li><div class="fact-head"><span class="fact-label">' + esc(f.label) + '</span><span class="row"><span class="fact-value">' +
+        esc(fmtValue(f.value)) + "</span>" + factBadge(f) + "</span></div>" + cite + preview + acts + "</li>";
     }).join("");
-    var more = !full && facts.length > 3
-      ? '<button type="button" class="link" data-action="local.toggle-facts" aria-expanded="' + state.expandedFacts + '">' +
-        (state.expandedFacts ? "Show fewer facts" : "Show " + (facts.length - 3) + " more facts") + "</button>" : "";
-    return '<section aria-label="Facts"><ul class="facts">' + items + "</ul>" + more + "</section>";
+    var left = proposed(view).length;
+    var head = left ? '<p class="cw-caption">' + left + " of " + facts.length + " facts still need your confirmation.</p>"
+      : '<p class="cw-caption">All ' + facts.length + " facts are confirmed.</p>";
+    return head + '<ul class="facts full">' + items + "</ul>";
   }
 
-  function renderFlags(view) {
-    return (view.flags || []).map(function (f) { return box("warning", esc(f.message)); }).join("");
-  }
-
-  function renderDraft(view) {
-    if (state.mode !== "fullscreen" || !view.draft || !view.draft.text) return "";
-    return '<section aria-label="Draft note">' + box("emphasis", '<div class="caption">Draft note' +
-      (view.draft.status ? " · " + esc(view.draft.status) : "") + '</div><div class="draft">' + esc(view.draft.text) + "</div>") + "</section>";
-  }
-
-  function renderConfirm(view) {
-    var a = actionsByKey(view)[state.confirming];
-    if (!a) return "";
-    return box("warning", "<strong>" + esc(a.label) + "?</strong><div>" + esc(a.confirm_summary || "") + '</div><div class="actions">' +
-      button(a, "primary").replace('data-action="', 'data-confirmed="1" data-action="') +
-      '<button type="button" data-action="local.cancel-confirm">Keep reviewing</button></div>');
-  }
-
-  function renderActions(view) {
-    if (state.confirming) return renderConfirm(view);
-    var keys = actionsByKey(view);
-    var primary = (((view.card || {}).primary_actions || {})[state.mode] || []).filter(function (k) {
-      if (k === "card.expand" && state.mode === "fullscreen") return false;
-      return keys[k] || k === "card.expand";
-    }).slice(0, 2);
-    var rest = (view.actions || []).filter(function (a) {
-      return primary.indexOf(a.key) < 0 && a.key !== "card.get_view" && a.key !== "card.open_document" && !(a.key === "card.expand" && state.mode === "fullscreen");
-    });
-    var html = primary.map(function (k, i) {
-      var a = keys[k] || { key: k, label: "Expand", enabled: true };
-      return button(a, i === 0 ? "primary" : "");
-    }).join("");
-    if (rest.length) {
-      html += '<div class="overflow"><button type="button" data-action="local.menu" aria-haspopup="true" aria-expanded="' + state.menuOpen +
-        '" aria-label="More actions">•••</button>' + (state.menuOpen ? '<div class="menu" role="menu">' +
-        rest.map(function (a) { return button(a, "").replace("<button ", '<button role="menuitem" '); }).join("") + "</div>" : "") + "</div>";
+  function note(view, ui) {
+    var d = view.draft;
+    if (!d || !d.text) return R.box("default", "No draft note yet. It appears once the facts and deadline are ready.");
+    var edit = ui.actionsByKey(view)["review.edit_draft"];
+    var meta = '<div class="cw-caption">' + esc(R.words(d.status || "")) + (d.claim_version ? " · claim version " + esc(d.claim_version) : "") +
+      (d.draft_sha256 ? " · draft " + esc(d.draft_sha256.slice(0, 12)) : "") + "</div>";
+    if (!edit || !edit.enabled || (d.status !== "prepared" && d.status !== "approved")) {
+      return '<section aria-label="Draft note">' + R.box("emphasis", '<div class="draft">' + esc(d.text) + "</div>") + meta + "</section>";
     }
-    var reasons = (view.actions || []).filter(function (a) { return !a.enabled && a.reason && (primary.indexOf(a.key) >= 0); })
-      .map(function (a) { return '<div class="caption reason" id="reason-' + a.key.replace(/\W/g, "-") + '">' + esc(a.label) + ": " + esc(a.reason) + "</div>"; }).join("");
-    return html ? '<div class="actions">' + html + reasons + "</div>" : "";
+    var text = local.draft != null ? local.draft : d.text;
+    var changed = text.trim() !== d.text.trim();
+    var newer = local.draft != null && local.draftFor !== d.draft_sha256
+      ? R.box("warning", "A newer draft arrived while you were editing. Discard your changes to see it.") : "";
+    return '<section aria-label="Draft note">' + newer + '<div class="field"><label for="draft-text">Draft note</label>' +
+      '<div class="cw-caption" id="draft-help">This is the exact text you approve. Saving a change voids any earlier approval.</div>' +
+      '<textarea id="draft-text" aria-describedby="draft-help' + (local.draftError ? " draft-error" : "") + '"' +
+      (local.draftError ? ' aria-invalid="true"' : "") + ">" + esc(text) + "</textarea>" +
+      (local.draftError ? '<div class="field-error" id="draft-error">' + esc(local.draftError) + "</div>" : "") +
+      '</div><div class="cw-actions"><button type="button" class="cw-button" data-action="review.edit_draft" id="save-draft"' +
+      (changed && !ui.state.busy ? "" : " disabled") + (ui.state.busy === "review.edit_draft" ? ' aria-busy="true"' : "") + ">Save note</button>" +
+      (changed ? '<button type="button" class="cw-button subtle" data-action="local.discard-draft">Discard changes</button>' : "") +
+      "</div>" + meta + "</section>";
   }
 
-  function render() {
-    var root = document.getElementById("root");
-    var view = state.view;
-    if (!view) return;
-    var focused = document.activeElement && document.activeElement.getAttribute("data-action");
-    var ctx = runtime.host.context || {};
-    var title = (view.card && (view.card.title || (view.card.params || {}).title)) || "Review";
-    var claim = view.claim && view.audience === "teams" && ctx.hostClaimHeader !== true
-      ? '<div class="caption">' + esc(view.claim.label || view.claim.claim_id) + "</div>" : "";
-    root.setAttribute("aria-busy", view.status && view.status.state === "loading" ? "true" : "false");
-    root.innerHTML = "<header><h1>" + esc(title) + "</h1>" + claim + "</header>" + renderStatus(view) + renderObligation(view) +
-      renderFlags(view) + renderFacts(view) + renderDraft(view) + renderActions(view);
-    if (focused) {
-      var again = root.querySelector('[data-action="' + focused.replace(/"/g, "") + '"]');
-      if (again) again.focus();
+  function tabs(view) {
+    var left = proposed(view).length;
+    return '<div class="tabs" role="tablist" aria-label="Review sections">' + TABS.map(function (t) {
+      var on = local.tab === t[0];
+      var label = t[1] + (t[0] === "evidence" && left ? " (" + left + " to confirm)" : "");
+      return '<button type="button" role="tab" class="tab" id="tab-' + t[0] + '" aria-controls="panel-' + t[0] + '" aria-selected="' + on +
+        '" tabindex="' + (on ? 0 : -1) + '" data-action="local.tab" data-id="' + t[0] + '">' + esc(label) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function body(view, ui) {
+    if (view.status && view.status.state === "loading") return "";
+    if (ui.mode() !== "fullscreen") return obligation(view) + flags(view) + summaryFacts(view) + draftLine(view);
+    var panel = local.tab === "evidence" ? evidence(view, ui) : local.tab === "note" ? note(view, ui)
+      : obligation(view) + flags(view) + summaryFacts(view) + draftLine(view);
+    return tabs(view) + '<div class="panel" role="tabpanel" id="panel-' + local.tab + '" aria-labelledby="tab-' + local.tab + '">' + panel + "</div>";
+  }
+
+  function factById(view, id) {
+    return (view.facts || []).filter(function (f) { return (f.fact_id || f.name) === id; })[0];
+  }
+
+  var card = R.createCard({
+    appInfo: { name: "claims-review-card", version: "2" },
+    body: body,
+    bodyKeys: ["card.open_document", "review.edit_fact", "review.edit_draft"],
+    onLocal: function (key, el, ui) {
+      var id = el.getAttribute("data-id");
+      if (key === "local.more-facts") { local.moreFacts = !local.moreFacts; ui.render(); }
+      else if (key === "local.tab") { local.tab = id; ui.focusLater("local.tab|" + id); ui.render(); }
+      else if (key === "local.edit") { local.editing = id; local.editValue = null; local.editError = null; ui.focusLater("#edit-value"); ui.render(); }
+      else if (key === "local.cancel-edit") { local.editing = null; local.editError = null; ui.focusLater("local.edit|" + id); ui.render(); }
+      else if (key === "local.discard-draft") { local.draft = null; local.draftError = null; ui.focusLater("#draft-text"); ui.render(); }
+    },
+    argsFor: function (key, el, args, ui) {
+      var view = ui.state.view, id = el.getAttribute("data-id");
+      if (key === "card.get_view") { local.draft = null; local.draftError = null; return; }
+      if (key === "card.open_document") {
+        args.document_id = el.getAttribute("data-doc");
+        args.page = Number(el.getAttribute("data-page"));
+        return;
+      }
+      if (key === "review.confirm_fact" && id) { delete args.fact_ids; args.fact_id = id; return; }
+      if (key === "review.edit_fact") {
+        var f = factById(view, id), input = document.getElementById("edit-value");
+        var raw = input ? input.value : "";
+        if (!String(raw).trim()) { local.editError = "Enter the corrected value"; ui.focusLater("#edit-value"); ui.render(); return false; }
+        local.editError = null;
+        args.fact_id = id;
+        args.value = typeof f.value === "boolean" ? raw === "true" : raw.trim();
+        return;
+      }
+      if (key === "review.edit_draft") {
+        var ta = document.getElementById("draft-text"), d = view.draft || {};
+        if (!ta || !ta.value.trim()) { local.draftError = "The note can't be empty"; ui.focusLater("#draft-text"); ui.render(); return false; }
+        local.draftError = null;
+        args.base_draft_sha256 = local.draftFor || args.base_draft_sha256 || d.draft_sha256;
+        args.draft = ta.value;
+      }
+    },
+    onResult: function (key, args, result, ui) {
+      var sc = result.structuredContent || {};
+      if (key === "card.open_document") {
+        local.previews[args.document_id + "|" + args.page] = sc.text || "";
+        ui.announce("Page preview opened");
+        return true;
+      }
+      if (key === "review.edit_fact") { local.editing = null; local.editValue = null; ui.focusLater("#card-title"); }
+      if (key === "review.edit_draft") { local.draft = null; ui.focusLater("#draft-text"); }
+      return false;
     }
-  }
-
-  function setView(view) {
-    if (state.view && view.view_version < state.view.view_version) return;
-    var prev = state.view;
-    state.view = view;
-    state.error = null;
-    if (state.confirming && !actionsByKey(view)[state.confirming]) state.confirming = null;
-    render();
-    var dueChanged = prev && prev.obligation && view.obligation && prev.obligation.due !== view.obligation.due;
-    var statusChanged = !prev || (prev.status || {}).state !== (view.status || {}).state;
-    if (dueChanged) announce("Due date changed to " + fmtDate(view.obligation.due));
-    else if (statusChanged && view.status && view.status.message) announce(view.status.message);
-  }
-
-  function run(key, args) {
-    state.busy = key;
-    state.menuOpen = false;
-    render();
-    return runtime.callTool(key, args).then(function (result) {
-      state.busy = null;
-      if (result && result.isError) throw new Error(((result.content || [])[0] || {}).text || "Action failed");
-      if (result && result.structuredContent && result.structuredContent.view_version != null) setView(result.structuredContent);
-      else render();
-    }).catch(function (err) {
-      state.busy = null;
-      state.error = { message: "Action failed: " + (err.message === "timeout" ? "no response from the workbench" : err.message), retry: [key, args] };
-      render();
-      announce(state.error.message);
-    });
-  }
-
-  document.addEventListener("click", function (event) {
-    var el = event.target.closest("[data-action]");
-    if (!el || el.disabled) return;
-    var key = el.getAttribute("data-action");
-    var view = state.view || {};
-    if (key === "local.toggle-facts") { state.expandedFacts = !state.expandedFacts; return render(); }
-    if (key === "local.menu") {
-      state.menuOpen = !state.menuOpen; render();
-      if (state.menuOpen) { var first = document.querySelector('.menu [role="menuitem"]:not(:disabled)'); if (first) first.focus(); }
-      return;
-    }
-    if (key === "local.cancel-confirm") { state.confirming = null; return render(); }
-    if (key === "local.retry") { var r = state.error && state.error.retry; state.error = null; return r ? run(r[0], r[1]) : render(); }
-    if (key === "card.expand") { return runtime.requestDisplayMode("fullscreen").catch(function () {}); }
-    if (key === "card.open_in_workbench" && view.open_link) { return runtime.openLink(view.open_link).catch(function () {}); }
-    var action = actionsByKey(view)[key] || { key: key };
-    var args = Object.assign({}, action.args || {});
-    if (key === "card.open_document") { args.document_id = el.getAttribute("data-doc"); args.page = Number(el.getAttribute("data-page")); }
-    var needsConfirm = ((view.card || {}).confirm || []).indexOf(key) >= 0;
-    if (needsConfirm && !el.hasAttribute("data-confirmed")) { state.confirming = key; state.menuOpen = false; return render(); }
-    if (needsConfirm) state.confirming = null;
-    run(key, args);
   });
 
+  document.addEventListener("input", function (event) {
+    var t = event.target, view = card.state.view || {};
+    if (t.id === "edit-value") local.editValue = t.value;
+    if (t.id === "draft-text") {
+      if (local.draft == null) local.draftFor = (view.draft || {}).draft_sha256;
+      local.draft = t.value;
+      var save = document.getElementById("save-draft");
+      if (save) save.disabled = !!card.state.busy || t.value.trim() === ((view.draft || {}).text || "").trim();
+    }
+  });
+  document.addEventListener("change", function (event) { if (event.target.id === "edit-value") local.editValue = event.target.value; });
   document.addEventListener("keydown", function (event) {
-    if (!state.menuOpen) return;
-    var items = Array.prototype.slice.call(document.querySelectorAll('.menu [role="menuitem"]:not(:disabled)'));
-    var i = items.indexOf(document.activeElement);
-    if (event.key === "Escape") {
-      state.menuOpen = false; render();
-      var toggle = document.querySelector('[data-action="local.menu"]'); if (toggle) toggle.focus();
-    } else if (event.key === "ArrowDown" && items.length) { event.preventDefault(); items[(i + 1) % items.length].focus(); }
-    else if (event.key === "ArrowUp" && items.length) { event.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    var t = event.target;
+    if (!t || t.getAttribute("role") !== "tab") return;
+    var i = TABS.map(function (x) { return x[0]; }).indexOf(t.getAttribute("data-id"));
+    var next = event.key === "ArrowRight" ? i + 1 : event.key === "ArrowLeft" ? i - 1 : event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : null;
+    if (next == null) return;
+    event.preventDefault();
+    local.tab = TABS[(next + TABS.length) % TABS.length][0];
+    card.focusLater("local.tab|" + local.tab);
+    card.render();
   });
-
-  runtime.onContext(function (ctx) {
-    document.documentElement.setAttribute("data-theme", ctx.theme === "dark" ? "dark" : "light");
-    state.mode = ctx.displayMode === "fullscreen" ? "fullscreen" : "inline";
-    document.documentElement.setAttribute("data-mode", state.mode);
-    render();
-  });
-  runtime.onView(setView);
-
-  function pull() { runtime.callTool("card.get_view", {}).then(function (r) { if (r && r.structuredContent) setView(r.structuredContent); }).catch(function () {}); }
-  runtime.start().then(function () {
-    if (!(runtime.host.capabilities || {})["x-claims/view-patched"]) {
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) pull(); });
-      setInterval(pull, 30000);
-    }
-  }).catch(function () {
-    state.view = state.view || { view_version: 0, audience: "workbench", card: { card_id: "", card_sha: "" }, status: { state: "error", message: "Could not connect to the host" } };
-    render();
-  });
+  card.start();
 })();
 </script>
 </body>

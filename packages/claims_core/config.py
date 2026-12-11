@@ -112,6 +112,13 @@ class Settings(BaseSettings):
     rules_source_allowlist: str = "www.flsenate.gov,www.legis.ga.gov,rules-sources.example"
     rules_sources_live: bool = False
 
+    # --- workbench UI and card host ---
+    workbench_public_url: str = "http://localhost:8080"
+    widget_origin: str = "http://localhost:8090"
+    widget_frame_ancestors: str = "http://localhost:8080"
+    card_stream_poll_seconds: float = 1.0
+    card_stream_heartbeat_seconds: float = 15.0
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]

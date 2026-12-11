@@ -10,5 +10,5 @@ rule_packs: [forfeiture]
 ceiling:
   tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
   actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
-            review.edit_fact, review.request_evidence, review.approve_note]
+            review.edit_fact, review.request_evidence, review.edit_draft, review.approve_note]
   security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}

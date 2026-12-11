@@ -21,7 +21,7 @@ from sqlalchemy.engine import Connection
 
 from claims_adapters import factory
 
-from . import authz, cards, events, workflow
+from . import authz, cards, clock, events, workflow
 from .db import as_json, audit, execute, fetch_all, fetch_one, tx
 from .models import Claim
 from .outbox import emit_new
@@ -201,6 +201,37 @@ def approve(principal: Principal, claim_id: str, *, action_id: str, review_id: s
 
     return _idempotent(principal, "review.approve_note", claim_id, action_id,
                        {"review_id": review_id, "draft_sha256": draft_sha256, "claim_version": claim_version}, apply)
+
+
+# --- evidence requests ---------------------------------------------------------------------------
+
+def request_evidence(principal: Principal, claim_id: str, *, action_id: str, need: str) -> Response:
+    """Record that the reviewer asked for an open item (a blocker or a missing fact) as a dated follow-up.
+    `need` must be one of the current obligation's blockers or needs, so the widget can't invent requests."""
+    authz.require_role(principal, authz.Role.ADJUSTER, authz.Role.SUPERVISOR)
+
+    def apply(conn: Connection, claim: Claim) -> Response:
+        require_card_action(claim, principal, "review.request_evidence")
+        obligation = fetch_one(conn, """select blockers, needs from obligations
+                                        where claim_id = :c and superseded_at is null""", c=claim_id)
+        open_items = set((obligation or {}).get("blockers") or []) | set((obligation or {}).get("needs") or [])
+        if need not in open_items:
+            return conflict("not_an_open_item", need=need)
+        due = clock.add_days(clock.today(), 1)
+        followup_id = f"fu-{uuid.uuid4().hex[:12]}"
+        execute(conn, """insert into followups (followup_id, claim_id, due, reason, created_by)
+                         values (:id, :c, :due, :reason, :by)""",
+                id=followup_id, c=claim_id, due=due, reason=f"evidence:{need}", by=principal.subject)
+        run = workflow.active_run(conn, claim_id)
+        emit_new(conn, events.REVIEW_EVIDENCE_REQUESTED, subject_ref=f"claim/{claim_id}",
+                 correlation_id=run["correlation_id"] if run else f"review-{claim_id}-v{claim.claim_version}",
+                 claim_id=claim_id, claim_version=claim.claim_version, need=need, followup_id=followup_id,
+                 run_id=run["run_id"] if run else None)
+        audit(conn, actor=principal.subject, action="review.evidence_requested", claim_id=claim_id, need=need,
+              followup_id=followup_id)
+        return 200, {"followup_id": followup_id, "need": need, "due": due.isoformat()}
+
+    return _idempotent(principal, "review.request_evidence", claim_id, action_id, {"need": need}, apply)
 
 
 def void_for_reassignment(conn: Connection, claim_id: str, *, actor: str) -> int:

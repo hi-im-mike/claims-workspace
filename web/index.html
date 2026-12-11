@@ -1,266 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claims Workbench · Interactive demo</title>
-<style>
-:root{color-scheme:light;--ink:#162731;--muted:#52646d;--teal:#006e61;--line:#dce5e5;--bg:#f2f6f5;--nav:#132a31;--amber:#815218;--focus:#117dcb}
-*{box-sizing:border-box} [hidden]{display:none!important}
-body{margin:0;font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-button,select,textarea{font:inherit} button,select{cursor:pointer} button:disabled{cursor:default;opacity:.55}
-button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-button{border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-weight:650;padding:8px 13px}
-.primary{background:var(--teal);border-color:var(--teal);color:white}
-.secondary:hover,.queue-item:hover{background:#e9f5f1}.quiet{background:transparent;border-color:transparent;color:var(--muted)}
-.top{background:var(--nav);color:white;padding:14px clamp(15px,4vw,52px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand,.controls,.actions,.fact-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{display:inline-grid;place-items:center;background:#a5e9d7;color:#123c37;width:34px;height:34px;border-radius:9px;font-weight:850}
-.brand strong{font-size:19px;letter-spacing:-.04em}.top small{color:#b6cbc9}.top label{font-size:14px;color:#cae0db}
-.top select{appearance:none;padding:7px 32px 7px 11px;color:white;border:1px solid #597277;background:#203e45;border-radius:7px;background-image:linear-gradient(45deg,transparent 50%,#d7eeea 50%),linear-gradient(135deg,#d7eeea 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
-.cover{background:#b3efde;color:#133f35;border-color:#b3efde}.reset{color:#dbebe8}.stage{position:relative;overflow:hidden;min-height:calc(100vh - 70px)}
-.surface{position:relative;min-height:calc(100vh - 70px);background:var(--bg);transition:transform 480ms cubic-bezier(.72,0,.25,1),opacity 480ms;z-index:1}
-.stage.open .surface{transform:translateX(-102%);opacity:.85;pointer-events:none}
-.infrastructure{position:absolute;inset:0;background:#10282e;color:#eff9f7;visibility:hidden;overflow:auto}
-.stage.open .infrastructure{position:relative;inset:auto;min-height:calc(100vh - 70px);visibility:visible}.stage.open .surface{position:absolute;inset:0}
-.wrap{width:min(1440px,100%);margin:auto;padding:28px clamp(15px,4vw,52px) 38px}
-.eyebrow{font-size:13px;letter-spacing:.11em;text-transform:uppercase;font-weight:750;color:var(--teal)}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,46px);line-height:1.09;letter-spacing:-.045em;margin:6px 0 7px}
-h2{font-size:20px;letter-spacing:-.028em}h3{font-size:16px}.sub,.muted{color:var(--muted)}.sub{margin-bottom:22px}
-.work-area{display:grid;grid-template-columns:minmax(210px, .77fr) minmax(320px,1.8fr) minmax(248px,1fr);gap:16px;align-items:start}
-.panel{background:#fff;border:1px solid var(--line);border-radius:13px;min-width:0;padding:18px;box-shadow:0 2px 6px #0f434308}
-.queue{padding:0;overflow:hidden}.panel-head{padding:16px 15px 11px}.filters{display:flex;gap:7px;padding:0 14px 12px}.filters button{font-size:13px;padding:4px 8px}.active-pill{background:#e0f3ed;color:#075d50;border-color:#8cc7b8}
-.queue-item{width:100%;text-align:left;display:block;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 14px;background:#fff}.queue-item[aria-current="true"]{box-shadow:inset 4px 0 var(--teal);background:#eaf7f2}.queue-item strong{display:block}.queue-item small{display:block;color:var(--muted);font-weight:500;margin:2px 0 5px}.queue-empty{padding:14px}
-.badge{display:inline-block;padding:3px 8px;font-size:13px;font-weight:700;border-radius:6px;background:#eaf1ef;color:#3a5854}.warn{background:#fff0d9;color:#72501e}.ok{background:#dff4ea;color:#075b4b}.info{background:#e8f0fc;color:#285583}
-.fact-line{justify-content:space-between;align-items:flex-start}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.facts div{background:#f2f7f5;border-radius:8px;padding:9px}.facts small,.metric small{display:block;color:var(--muted)}.facts strong{font-size:14px}
-.tabs{display:flex;gap:12px;border-bottom:1px solid var(--line);margin-bottom:13px}.tabs button{border:0;border-radius:0;padding:7px 1px;background:transparent;color:var(--muted)}.tabs button[aria-selected=true]{border-bottom:3px solid var(--teal);color:var(--teal)}
-.section{padding:12px 0;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:none}.section p{margin:4px 0 8px}.text-link{color:var(--teal);padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
-.callout{padding:12px;border:1px solid #ead7b6;background:#fff8ed;border-radius:8px;margin:12px 0;color:#65491f}.callout p{margin-top:3px}
-.side-stack,.analytics{display:grid;gap:14px}.side-stack p{margin-top:6px}.side-stack .actions{margin-top:12px}.side-stack textarea{width:100%;min-height:128px;resize:vertical;padding:9px;border:1px solid #adc0be;border-radius:8px;margin-top:10px;color:var(--ink);background:#f8fbfa;font-size:15px}.receipt{font-size:14px;color:#075b4b;overflow-wrap:anywhere}
-.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.metric strong{font-size:32px;letter-spacing:-.04em}
-table{width:100%;border-collapse:collapse;text-align:left;margin-top:10px}th,td{padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--muted)}.scroll{overflow:auto}
-.infrastructure .wrap{max-width:1180px}.infrastructure .eyebrow{color:#a4e6d3}.infrastructure .sub{color:#c5d9d5}.infra-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-dialog{border:1px solid var(--line);border-radius:14px;padding:22px;width:min(540px,calc(100% - 28px));color:var(--ink);box-shadow:0 14px 60px #0c242d55}dialog .hash{font:13px/1.45 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}dialog::backdrop{background:#132a319d}dialog p,dialog blockquote{margin:10px 0}dialog blockquote{padding:12px;border-left:3px solid #7eb9ab;background:#edf7f3;white-space:pre-wrap;overflow-wrap:anywhere}
-.toast{position:fixed;z-index:3;bottom:16px;right:16px;max-width:calc(100vw - 32px);background:#153c36;color:white;border-radius:9px;padding:10px 14px}
-@media(max-width:1050px){.work-area{grid-template-columns:minmax(190px,.7fr) minmax(300px,1.5fr)}.side-stack{grid-column:2}}
-@media(max-width:680px){.work-area{grid-template-columns:1fr}.side-stack{grid-column:auto}.metric-grid{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.facts strong{overflow-wrap:anywhere}.infra-head{flex-wrap:wrap}.wrap{padding-top:21px}
-  .top{padding:10px 12px;gap:8px}.controls{width:100%;gap:8px}.top select{flex:1 1 150px;min-width:0}.top button{font-size:14px;padding:7px 10px}.top .quiet{padding:7px 6px}
-  .infra-head .actions button{font-size:14px;padding:7px 10px}dialog{padding:18px}}
-@media(prefers-reduced-motion:reduce){.surface{transition:none}}
-</style>
-<link rel="stylesheet" href="walkthrough.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<meta name="color-scheme" content="light dark">
+<title>Claims Workbench</title>
+<link rel="stylesheet" href="runtime/card-tokens.css">
+<link rel="stylesheet" href="app.css">
+<script>
+  (function () {
+    var pref = "system";
+    try { pref = localStorage.getItem("cw-theme") || "system"; } catch (e) {}
+    var dark = pref === "dark" || (pref === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true">CW</span><strong>Claims Workbench</strong><small>Fictional demo</small></div>
-  <div class="controls">
-    <label for="role">View as</label>
-    <select id="role"><option value="adjuster">Adjuster</option><option value="supervisor">Supervisor</option><option value="head">Department head</option><option value="qa">Compliance / QA</option><option value="platform">Platform operations</option></select>
-    <button class="cover" id="infra-toggle" aria-pressed="false" aria-controls="infrastructure">Infrastructure map</button>
-    <button class="quiet reset" id="technical" aria-controls="infrastructure">Technical proposal</button><button class="quiet reset" id="reset">Reset</button>
-  </div>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+  <a class="brand" href="#/queue"><span class="logo" aria-hidden="true">CW</span><span>Claims Workbench</span></a>
+  <nav class="nav" id="nav" aria-label="Workbench"></nav>
+  <div class="tools" id="tools"></div>
 </header>
-<main class="stage" id="stage">
-  <section class="surface" id="surface" aria-label="Workbench"></section>
-  <section class="infrastructure" id="infrastructure" aria-label="Infrastructure walkthrough" inert></section>
-</main>
-<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-body"></div></dialog>
-<div class="toast" id="toast" role="status" hidden></div>
-<script src="proposal-data.js"></script>
-<script src="walkthrough.js"></script>
-<script src="proposal-view.js"></script>
-<script>
-const claims = [
-  {id:'FL-10428', name:'Elena Rivera', place:'Tampa, FL', injury:'Forklift foot injury', owner:'Jordan Lee', urgency:'Needs action', due:'Jun 15', incident:'Jun 1', status:'Accepted'},
-  {id:'FL-10435', name:'Marcus Cole', place:'Orlando, FL', injury:'Loading dock fall', owner:'Jordan Lee', urgency:'Monitor', due:'Jun 18', incident:'Jun 4', status:'In review'},
-  {id:'GA-10441', name:'Taylor Brooks', place:'Savannah, GA', injury:'Shoulder strain', owner:'Avery Chen', urgency:'Needs action', due:'Jun 16', incident:'Jun 5', status:'In review'}
-];
-const initialDraft = 'Reviewed the June 9 clinic note confirming continuous off-work status since June 1. Employer payroll is outstanding. Follow up with the employer for wage records and review first payment by June 15.';
-const profiles = {
-  adjuster:{name:'Adjuster',title:'My claims queue', subtitle:'Jordan Lee · Assigned and authorized claims', scope:'Assigned claim · Evidence and approved note'},
-  supervisor:{name:'Supervisor',title:'Team exceptions',subtitle:'Morgan Patel · Team Southeast', scope:'Team exceptions · Assignment and QA'},
-  head:{name:'Department head',title:'Department scorecard',subtitle:'Illustrative portfolio results · Fabric snapshot from June 8', scope:'Department metrics · Aggregate and redacted'},
-  qa:{name:'Compliance / QA',title:'Rule validation',subtitle:'Florida first-payment workflow · Replay and audit',scope:'Authorized audit · Evidence and rule versions'},
-  platform:{name:'Platform operations',title:'Service health',subtitle:'Illustrative telemetry · Claim contents restricted',scope:'Operational telemetry · Payload redacted'}
-};
-const steps = [
-  {stages:['intake'], title:'Claim created in legacy', service:'Legacy system · Legacy adapter', outcome:'The adapter checks the signed-in user’s scope, then reads the live claim snapshot and document manifest. Employer notice is recorded as June 1. The claim starts at version 1.', control:'Audit the actor, claim version, and authorized scope.', event:'legacy.claim.created · claim_version 1', manager:'The live workbench receives the new claim from the legacy system.'},
-  {stages:['document'], title:'Clinic note added in legacy', service:'Legacy system · Legacy adapter', outcome:'The June 9 clinic note appears in the live document manifest at 08:39. The adapter queues an indexing job by document ID. The claim is now at version 7.', control:'Read new documents from the change feed, or poll if the legacy system has none. June 9 activity is available in the workbench before Fabric refreshes.', event:'legacy.document.added · claim_version 7', manager:'The live workbench sees the new document the same day, before the daily reporting refresh.'},
-  {stages:['indexing'], title:'Clinic note indexed', service:'RabbitMQ · OCR · Postgres', outcome:'A job references the June 9 clinic note by document ID. The worker extracts its text and indexes the page with its document version and claim permissions.', control:'Queue messages carry references. A duplicate message does not produce a duplicate indexed page.', event:'document.indexed · page 1 · v1', manager:'Track missing or delayed document processing as a service exception.'},
-  {stages:['evidence'], title:'Evidence extracted', service:'pgvector · Language model', outcome:'The model reads the authorized excerpt and proposes a fact: the worker has remained off work since June 1. The workbench links to page 1.', control:'Use the minimum relevant excerpt. Treat extracted facts as candidates and send conflicts to the adjuster.', event:'review.fact.proposed · source page 1', manager:'QA can sample citation accuracy and material edits by workflow.'},
-  {stages:['rules'], title:'Florida rule evaluated', service:'Versioned Python rules', outcome:'The rule checks employer notice on June 1 and evidence of immediate, continuous disability. It returns June 15 for this fictional scenario. Payroll is still missing.', control:'Persist inputs, source references, rule version, and outcome. Route unsupported or conflicting cases to manual review.', event:'obligation.calculated · FL-440.20(2)(a)', manager:'Count the obligation in the eligible population and track the missing prerequisite in the live queue.'},
-  {stages:['review'], title:'Adjuster reviews the action', service:'React UI · FastAPI · Postgres', outcome:'The adjuster sees the source, the deadline, and the proposed note. They can edit the note and record a payroll follow-up. Supervisors can manage escalations for their team.', control:'Restrict actions by role, client and assignment. Bind approval to the exact edited text and current claim version.', event:'review.prepared', manager:'Supervisors can see the owner and open follow-up. Department reporting uses aggregate task and review events.'},
-  {stages:['writeback'], title:'Approved note written back', service:'Approval record · Legacy adapter', outcome:'Approval records review.approved with the draft’s SHA-256 and the claim version. The adapter then sends one append_claim_note command, stores the legacy receipt, and shows it in Activity. Payment remains in the legacy workflow.', control:'Run append_claim_note with a scoped app identity and a stable operation ID. On a timeout, reconcile by operation ID before any retry. Audit who approved and what was sent.', event:'review.approved → append_claim_note → legacy.note.appended', manager:'Report write-back failures and use the audit trail during authorized incident review.'},
-  {stages:['fabric','scorecard'], title:'Operations reported', service:'Fabric · Power BI · QA', outcome:'The daily refresh updates portfolio metrics. A supervisor can handle today’s exception in the live workbench. Compliance can replay cases against a versioned rule.', control:'Use restricted drill-through, keep raw medical text outside management reports, and track data freshness.', event:'fabric.refresh.completed · source through June 8', manager:'Track on-time execution, handling time, material QA findings, and E&O incidents by jurisdiction.'}
-];
-const byId = id => document.getElementById(id);
-const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-function initialState() {
-  return {role:'adjuster', selected:claims[0].id, filter:'all', tab:'Overview', infraOpen:false, infrastructureView:'map', proposalSection:'events', step:0, metric:'onTime', region:'all', week:4, draft:initialDraft, report:null, followup:false, receipt:null, note:'', noteSha:'', pending:null, payrollReady:false, owner:claims[0].owner, audit:[]};
-}
-let state = initialState();
-let toastTimer;
-function notify(message) {
-  byId('toast').textContent = message;
-  byId('toast').hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => byId('toast').hidden = true, 4200);
-}
-function sha256(text) {
-  if (!window.crypto?.subtle) return Promise.resolve('unavailable-in-this-browser');
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2,'0')).join(''));
-}
-function canSee(claim) {
-  if (state.role === 'supervisor') return true;
-  return state.role === 'adjuster' && (claim.id === claims[0].id ? state.owner : claim.owner) === 'Jordan Lee';
-}
-function badge(label, style='') { return '<span class="badge '+style+'">'+esc(label)+'</span>'; }
-function action(label, key, style='secondary') { return '<button class="'+style+'" data-action="'+key+'">'+esc(label)+'</button>'; }
-function queue() {
-  const items = claims.filter(c => canSee(c) && (state.filter === 'all' || c.urgency === 'Needs action'));
-  return '<aside class="panel queue" aria-label="Claim queue"><div class="panel-head"><h2>'+ (state.role === 'adjuster'?'Assigned claims':'Southeast claims') +'</h2></div><div class="filters">'+action('All claims','all',state.filter==='all'?'active-pill':'secondary')+action('Needs action','urgent',state.filter==='urgent'?'active-pill':'secondary')+'</div>'+
-    (items.length ? items.map(c => '<button class="queue-item" data-claim="'+c.id+'" aria-current="'+(state.selected===c.id)+'"><strong>'+c.name+'</strong><small>'+c.id+' · '+c.place+'</small>'+badge(c.urgency,c.urgency==='Needs action'?'warn':'')+'</button>').join(''):'<p class="queue-empty">No claims match this filter.</p>')+'</aside>';
-}
-function claimContent(claim) {
-  const elena = claim.id === claims[0].id;
-  if (state.tab==='Evidence') return elena ? '<div class="section"><h3>Clinic follow-up</h3><p>June 9 · Work status, page 1</p><button class="text-link" data-action="evidence">Open clinic note</button></div><div class="section"><h3>Employer incident report</h3><p>June 1 · Employer notice and incident details</p><button class="text-link" data-action="notice">Open employer report</button></div>' : '<p class="section muted">Evidence replay is available for Elena’s claim.</p>';
-  if (state.tab==='Activity') return '<div class="section"><h3>Claim activity</h3>'+(elena ? '<p>June 9 · Clinic note indexed</p>'+state.audit.map(event=>'<p>'+esc(event)+'</p>').join('') : '<p>Assigned to '+claim.owner+'</p>')+'</div>';
-  if (!elena) return '<div class="section"><h3>Current work</h3><p>'+ (claim.id==='GA-10441'?'Employer statement requested.':'Records requested from the clinic.') +'</p><p class="muted">Interactive review and rule replay are available on Elena’s claim.</p></div>';
-  return '<div class="section"><h3>What changed</h3><p>The June 9 clinic note confirms Elena remained off work from June 1 through June 9 after a forklift ran over her foot.</p><button class="text-link" data-action="evidence">Clinic follow-up · page 1</button></div>'+
-    '<div class="section"><h3>First disability payment</h3><div class="callout"><strong>Due June 15</strong><p>'+ (state.payrollReady?'Payroll is on file. Review wages in the legacy workflow.':'Employer payroll is outstanding.') +'</p></div><button class="text-link" data-action="rule">View Florida rule and inputs</button></div>';
-}
-function claimPanel(claim) {
-  const owner = claim.id===claims[0].id ? state.owner : claim.owner;
-  return '<article class="panel"><div class="fact-line"><div><div class="eyebrow">'+claim.id+' · '+claim.place+'</div><h2>'+claim.name+'</h2><p class="muted">'+claim.injury+'</p></div>'+badge(claim.status,claim.status==='Accepted'?'ok':'info')+'</div>'+
-    '<div class="facts"><div><small>Injury date</small><strong>'+claim.incident+'</strong></div><div><small>Owner</small><strong>'+owner+'</strong></div><div><small>'+(claim.id===claims[0].id?'Payment due':'Next review')+'</small><strong>'+claim.due+'</strong></div></div>'+
-    '<div class="tabs" role="tablist" aria-label="Claim sections">'+['Overview','Evidence','Activity'].map(tab=>'<button role="tab" aria-selected="'+(state.tab===tab)+'" data-tab="'+tab+'">'+tab+'</button>').join('')+'</div><div role="tabpanel" aria-label="'+state.tab+'">'+claimContent(claim)+'</div></article>';
-}
-function sidebar(claim) {
-  if (claim.id!==claims[0].id) return '<aside class="panel"><h2>Assignment</h2><p class="muted">'+claim.owner+' · Next review '+claim.due+'</p></aside>';
-  if (state.role==='supervisor') return '<aside class="side-stack"><div class="panel"><h2>Deadline exception</h2><p>'+(state.payrollReady?'Payroll received. First payment needs review.':'First payment is due June 15. Employer payroll is missing.')+'</p><p class="muted">Owner · '+state.owner+'</p><div class="actions">'+action(state.owner==='Jordan Lee'?'Reassign to Avery':'Restore to Jordan','reassign')+(state.payrollReady?'':action('Simulate payroll arrival','payroll'))+'</div></div>'+
-    '<div class="panel"><h2>QA review</h2><p>'+ (state.audit.includes('June 9 · Supervisor opened QA review')?'QA review recorded.':'Open a QA review to document the evidence and action history.') +'</p><div class="actions">'+action('Open QA review','qa-review')+'</div></div></aside>';
-  return '<aside class="side-stack"><div class="panel"><h2>Next action</h2><p>'+ (state.payrollReady?'Review payroll and complete the payment review in the legacy system.':state.followup?'Payroll follow-up set for June 10.':'Request wage records and schedule a follow-up for June 10.') +'</p>'+(!state.followup&&!state.payrollReady?'<div class="actions">'+action('Set follow-up','followup')+'</div>':'')+'</div>'+
-    '<div class="panel"><h2>Claim note</h2><p class="muted">'+(state.receipt?'Saved to the simulated legacy record.':'Review and edit before approving.')+'</p>'+
-    (state.receipt?'<p>'+esc(state.note)+'</p><p class="receipt" role="status">Legacy receipt '+state.receipt+'<br>Approved at claim version 7 · draft_sha256 '+esc(state.noteSha.slice(0,12))+'…</p>':'<textarea id="draft" aria-label="Draft claim note">'+esc(state.draft)+'</textarea><div class="actions">'+action('Review & approve','approve','primary')+'</div>')+'</div></aside>';
-}
-function headView() {
-  return '<div class="analytics"><div class="metric-grid">'+[['96%','On-time actions','192 of 200 due'],['11 min','Median handling time','300 sampled reviews'],['2','Open E&O reviews','Management summary']].map(m=>'<div class="panel metric"><small>'+m[1]+'</small><strong>'+m[0]+'</strong><small>'+m[2]+'</small></div>').join('')+'</div>'+trendView()+'<div class="panel scroll"><h2>Operations by jurisdiction</h2><table><thead><tr><th>Jurisdiction</th><th>On time</th><th>Due actions</th><th>Open E&O reviews</th></tr></thead><tbody><tr><td>Florida</td><td>94%</td><td>100</td><td>1</td></tr><tr><td>Georgia</td><td>98%</td><td>50</td><td>1</td></tr><tr><td>Other jurisdictions</td><td>98%</td><td>50</td><td>0</td></tr></tbody></table></div><div class="panel"><h2>Live exception preview</h2><p class="muted">Florida · Southeast team · '+(state.payrollReady?'Wages received, first payment pending.':'First payment pending employer wage records.')+'</p><div class="actions" style="margin-top:10px">'+action('View redacted exception','redacted')+'</div></div></div>';
-}
-function qaView() {
-  return '<div class="analytics"><div class="panel"><h2>Florida first-payment replay</h2><p class="muted">Rule FL-440.20(2)(a) · Demo v1 · Elena’s fictional file</p><div class="actions" style="margin-top:12px">'+action('Run continuous case','qa-original','primary')+action('Run delayed case','qa-delayed')+'</div>'+(state.report?'<div class="callout" role="status">'+esc(state.report)+'</div>':'')+'</div><div class="panel"><h2>Audit sample</h2><p class="muted">Check whether the dates in the claim note support the selected rule branch.</p><div class="actions" style="margin-top:10px">'+action('Read sample evidence','evidence')+action('View rule inputs','rule')+'</div></div></div>';
-}
-function platformView() {
-  return '<div class="analytics"><div class="metric-grid">'+[['Healthy','Legacy adapter'],['0','Pending OCR jobs'],['Jun 8','Fabric watermark']].map(m=>'<div class="panel metric"><small>'+m[1]+'</small><strong>'+m[0]+'</strong></div>').join('')+'</div><div class="panel scroll"><h2>Service events</h2><table><thead><tr><th>Event</th><th>Result</th><th>Scope</th></tr></thead><tbody><tr><td>legacy.document.added</td><td>Received</td><td>Document reference only</td></tr><tr><td>document.indexed</td><td>Completed</td><td>Document reference only</td></tr><tr><td>review.approved</td><td>'+(state.receipt?'Recorded':'Awaiting approval')+'</td><td>Draft hash and claim version</td></tr><tr><td>legacy.note.appended</td><td>'+(state.receipt?'Receipt stored':'Waiting on approval')+'</td><td>Operation metadata</td></tr><tr><td>fabric.refresh.completed</td><td>Source through Jun 8</td><td>Aggregate watermark</td></tr></tbody></table></div></div>';
-}
-function renderSurface() {
-  const profile = profiles[state.role];
-  let body;
-  if (state.role==='head') body=headView();
-  else if (state.role==='qa') body=qaView();
-  else if (state.role==='platform') body=platformView();
-  else {
-    const claim = claims.find(c=>c.id===state.selected && canSee(c) && (state.filter==='all'||c.urgency==='Needs action'));
-    body='<div class="work-area">'+queue()+(claim?claimPanel(claim)+sidebar(claim):'<article class="panel"><h2>Select a claim</h2><p class="muted">Choose an available claim from the queue.</p></article>')+'</div>';
-  }
-  byId('surface').innerHTML='<div class="wrap"><div class="eyebrow">Workers’ compensation · June 9, 2026</div><h1>'+profile.title+'</h1><p class="sub">'+profile.subtitle+'</p>'+body+'</div>';
-}
-function renderInfrastructure() {
-  if (!byId('map-view')) byId('infrastructure').innerHTML='<div id="map-view">'+infrastructureView()+'</div><div id="proposal-view"></div>';
-  const map=state.infrastructureView==='map';
-  byId('map-view').hidden=!map;
-  byId('proposal-view').hidden=map;
-  if (map) refreshMap(); else byId('proposal-view').innerHTML=proposalView();
-}
-function render() { renderSurface(); renderInfrastructure(); }
-function setInfraOpen(open) {
-  state.infraOpen=open;
-  byId('stage').classList.toggle('open',open);
-  byId('surface').inert=open;
-  byId('infrastructure').inert=!open;
-  byId('infra-toggle').setAttribute('aria-pressed',String(open&&state.infrastructureView==='map'));
-  byId('infra-toggle').textContent=open&&state.infrastructureView==='map'?'Close map':'Infrastructure map';
-  byId('technical').setAttribute('aria-pressed',String(open&&state.infrastructureView==='proposal'));
-  if (open) byId(state.infrastructureView==='map'?'map-title':'trace-title').focus(); else byId('infra-toggle').focus();
-  syncMap();
-}
-function modal(title, content, extra='') {
-  byId('dialog-body').innerHTML='<h2 id="dialog-title">'+esc(title)+'</h2>'+content+'<div class="actions">'+extra+action('Close','close')+'</div>';
-  byId('dialog').showModal();
-}
-function elenaWorkAccess() {
-  return !state.infraOpen && state.selected===claims[0].id && (state.role==='supervisor'||canSee(claims[0]));
-}
-const handlers = {
-  all:()=>{state.filter='all';renderSurface();byId('surface').querySelector('[data-action="all"]').focus();},
-  urgent:()=>{state.filter='urgent';renderSurface();byId('surface').querySelector('[data-action="urgent"]').focus();},
-  evidence:()=>{if(elenaWorkAccess()||state.role==='qa') modal('Clinic follow-up · June 9 · Page 1','<p>Fictional source document · Elena Rivera · FL-10428</p><blockquote>Worker remains off work. She reports no shifts worked since the date of injury, June 1. Continue off-work restriction pending reassessment.</blockquote>');},
-  notice:()=>{if(elenaWorkAccess()) modal('Employer incident report · June 1','<blockquote>Supervisor notified on June 1 following a warehouse forklift incident in Tampa. Employer forwarded the report to the TPA the same day.</blockquote>');},
-  rule:()=>{if(elenaWorkAccess()||state.role==='qa') modal('Florida first-payment rule','<p>Employer notice · June 1<br>Continuous off-work status · June 1–9<br>Result for this scenario · June 15</p>'+(state.role==='qa'?'<p>Delayed variant · Off work from June 5<br>As of June 9 · Only June 5–9 verified. Evidence requested, no due date.<br>Verified through June 12 · June 18 (compliance to confirm)</p>':'')+'<p><a href="https://www.flsenate.gov/Laws/Statutes/2026/440.20" target="_blank" rel="noopener">Florida Statutes § 440.20(2)(a)</a></p>');},
-  followup:()=>{if(state.role==='adjuster'&&elenaWorkAccess()&&!state.followup){state.followup=true;state.audit.push('June 9 · Payroll follow-up set for June 10');render();notify('Payroll follow-up recorded for June 10.');}},
-  approve:()=>{if(state.role==='adjuster'&&elenaWorkAccess()&&!state.receipt&&!byId('dialog').open){const text=state.draft.trim();if(!text){notify('Enter a claim note before approving.');return;}sha256(text).then(hash=>{if(byId('dialog').open||state.receipt)return;state.pending={text,hash};modal('Approve legacy note','<p>Confirm the exact text to append to this fictional claim. Approval binds this text and claim version 7. Any later edit needs a new approval.</p><blockquote>'+esc(text)+'</blockquote><p class="hash">draft_sha256 · '+esc(hash)+'</p>',action('Confirm write-back','confirm','primary'));});}},
-  confirm:()=>{if(state.role==='adjuster'&&elenaWorkAccess()&&!state.receipt&&byId('dialog').open&&state.pending){state.note=state.pending.text;state.noteSha=state.pending.hash;state.pending=null;state.receipt='DEMO-NOTE-10428-01';state.audit.push('June 9 · Jordan Lee approved the note · legacy receipt '+state.receipt);byId('dialog').close();render();notify('Note posted to the simulated legacy record.');}},
-  reassign:()=>{if(state.role==='supervisor'&&elenaWorkAccess()){state.owner=state.owner==='Jordan Lee'?'Avery Chen':'Jordan Lee';state.audit.push('June 9 · Supervisor assigned claim to '+state.owner);render();notify('Assigned to '+state.owner+'.');}},
-  payroll:()=>{if(state.role==='supervisor'&&elenaWorkAccess()&&!state.payrollReady){state.payrollReady=true;state.audit.push('June 9 · Payroll received in simulated legacy record');render();notify('Payroll arrival recorded. Payment review is still open.');}},
-  'qa-review':()=>{if(state.role==='supervisor'&&elenaWorkAccess()){const entry='June 9 · Supervisor opened QA review';if(!state.audit.includes(entry))state.audit.push(entry);render();notify('QA review opened.');}},
-  redacted:()=>{if(state.role==='head') modal('Florida exception · Redacted','<p>Southeast team · First payment due June 15.</p><p>'+(state.payrollReady?'Payroll received. Payment review pending.':'Missing prerequisite · Employer wage records.')+'</p>');},
-  'qa-original':()=>{if(state.role==='qa'){state.report='Pass · Immediate and continuous route. First payment due June 15.';renderSurface();byId('surface').querySelector('[data-action="qa-original"]').focus();}},
-  'qa-delayed':()=>{if(state.role==='qa'){state.report='Pass · Delayed route. Off work from June 5. As of June 9, only June 5–9 is verified, so the workbench requests evidence and sets no due date. Once disability is verified through June 12, first payment is due June 18 (compliance to confirm).';renderSurface();byId('surface').querySelector('[data-action="qa-delayed"]').focus();}},
-  close:()=>byId('dialog').close(),
-  back:()=>setInfraOpen(false),
-  'show-proposal':()=>showInfrastructure('proposal'),
-  'show-walkthrough':()=>showInfrastructure('map'),
-  'proposal-events':()=>showProposalSection('events'),
-  'proposal-stack':()=>showProposalSection('stack'),
-  'open-leadership':()=>{switchRole('head');setInfraOpen(false);byId('chart-metric').focus();}
-};
-document.addEventListener('click', event=>{
-  const button=event.target.closest('button');
-  if(!button) return;
-  if(button.dataset.action) handlers[button.dataset.action]?.();
-  if(button.dataset.claim) {state.selected=button.dataset.claim;state.tab='Overview';renderSurface();byId('surface').querySelector('[aria-current="true"]')?.focus();}
-  if(button.dataset.tab) {state.tab=button.dataset.tab;renderSurface();byId('surface').querySelector('[aria-selected="true"]')?.focus();}
-  if(button.dataset.catalogStep!==undefined) {
-    state.step=Number(button.dataset.catalogStep);
-    showInfrastructure('map');
-  }
-  if(button.dataset.week!==undefined) {
-    state.week=Number(button.dataset.week);
-    redrawTrend('[data-week="'+state.week+'"]');
-  }
-});
-document.addEventListener('input', event=>{if(event.target.id==='draft'&&state.role==='adjuster')state.draft=event.target.value;});
-function switchRole(role) {
-  state.role=role;
-  byId('role').value=role;
-  state.filter='all';
-  state.tab='Overview';
-  state.selected=claims[0].id;
-  render();
-}
-byId('role').addEventListener('change', event=>switchRole(event.target.value));
-byId('surface').addEventListener('change', event=>{
-  if(event.target.id==='chart-metric') { state.metric=event.target.value; redrawTrend('#chart-metric'); }
-  if(event.target.id==='chart-region') { state.region=event.target.value; redrawTrend('#chart-region'); }
-});
-function showInfrastructure(view) {
-  state.infrastructureView=view;
-  renderInfrastructure();
-  setInfraOpen(true);
-}
-function showProposalSection(section) {
-  state.proposalSection=section;
-  renderInfrastructure();
-  byId('infrastructure').querySelector('[aria-pressed="true"]').focus();
-}
-byId('technical').addEventListener('click',()=>showInfrastructure('proposal'));
-byId('infra-toggle').addEventListener('click',()=>{
-  if(state.infraOpen&&state.infrastructureView==='map') setInfraOpen(false);
-  else showInfrastructure('map');
-});
-byId('reset').addEventListener('click',()=>{state=initialState();byId('role').value=state.role;render();setInfraOpen(false);notify('Demo reset.');});
-render();
-if (location.hash === '#map') showInfrastructure('map');
-</script>
+<main id="main" tabindex="-1"></main>
+<footer class="footer"><a href="demo.html">Proposal and interactive demo</a></footer>
+<div id="route-status" class="cw-sr-only" role="status" aria-live="polite"></div>
+<script src="card-host.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

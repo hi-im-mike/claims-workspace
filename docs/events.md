@@ -1,6 +1,6 @@
 # Event catalog
 
-The single naming source for the proposal page and the demo (`proposal-data.js`, `walkthrough.js`, inline steps in `index.html`).
+The single naming source for the proposal page and the demo (`proposal-data.js`, `walkthrough.js`, inline steps in `demo.html`).
 
 ## Conventions
 
@@ -43,6 +43,7 @@ Walkthrough times are Eastern, June 2026.
 | 9 | `fabric.refresh.completed` | Reporting pipeline → BI refresh, shadow features | Jun 9 · 02:00, `source_through: 2026-06-08` | Fabric refresh |
 | 10 | `risk_score.shadow.computed` | Shadow scoring job (MLflow) → restricted model QA | Example run. Target: supervisor escalation within 30 days. Evaluation only. | Risk scoring |
 | 11 | `scorecard.snapshot.published` | Aggregate reporting job → department scorecard | Period ending Jun 8. 192 of 200 on time (96%). | Leadership analytics |
+| 12 | `review.evidence.requested` | Workbench API (card action `review.request_evidence`) → claim activity, card stream | The adjuster asks for an open item, such as employer payroll. Records a follow-up; carries `need` and `followup_id`. | Human review |
 
 ## Renames from the ChatGPT export
 

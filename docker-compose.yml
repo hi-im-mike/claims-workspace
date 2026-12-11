@@ -168,9 +168,20 @@ services:
     ports: ["8080:8080"]
     volumes:
       - ./web:/usr/share/nginx/html:ro
+      - ./product-lines/_shared/widgets/runtime:/usr/share/nginx/runtime:ro
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on: [api]
+    depends_on: [api, widgets]
     restart: unless-stopped
+
+  # Card widgets on their own origin (plan 6.4): never the API or the workbench page origin.
+  widgets:
+    <<: *platform
+    command: uvicorn workbench_api.widget_origin:app --host 0.0.0.0 --port 8090
+    ports: ["8090:8090"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8090/healthz"]
+      interval: 3s
+      retries: 30
 
   # ---- analytics profile: docker compose --profile analytics up -------------------------
   mlflow:
@@ -234,6 +245,7 @@ services:
       worker-extractor: { condition: service_started }
       worker-orchestrator: { condition: service_started }
       worker-writeback: { condition: service_started }
+      widgets: { condition: service_healthy }
 
   # ---- simulation profile: docker compose --profile sim run --rm sim run ----------------
   # Persona files are mounted, not baked in, so editing or swapping a persona needs no rebuild.

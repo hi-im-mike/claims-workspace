@@ -423,6 +423,9 @@ def lint_all() -> list[Issue]:
             except (KeyError, skills.SkillError, OSError) as exc:
                 issues.append(Issue(cwhere, "resolve", str(exc)))
     issues += lint_skills()
+    from . import widget_build
+    issues += [Issue(_rel(p), "runtime_stale", "inlined card runtime is out of date; run python -m claims_core.widget_build")
+               for p in widget_build.build(check=True)]
     seen: set[Issue] = set()
     return [i for i in issues if not (i in seen or seen.add(i))]
 
