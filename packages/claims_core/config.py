@@ -74,6 +74,13 @@ class Settings(BaseSettings):
     worker_poll_seconds: float = 2.0
     writeback_reconcile_grace_seconds: float = 5.0
 
+    # --- rules authoring (offline rules studio) ---
+    rules_approval_secret: str = "dev-only-rules-approval-secret"
+    rules_authoring_token_ttl_seconds: int = 900
+    rules_sources_dir: Path = Path("data/rule-sources")
+    rules_source_allowlist: str = "www.flsenate.gov,www.legis.ga.gov,rules-sources.example"
+    rules_sources_live: bool = False
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]

@@ -9,6 +9,7 @@ from rules_engine.gate import ChangeInput, run_gate, summary_for_agent
 from rules_engine.model import EvaluateRequest
 from rules_engine.store import Store, deidentify
 
+from .conftest import FIXTURES
 from .drafts import PACKS, authored, fl_fixture, property_change, rule
 
 
@@ -191,3 +192,11 @@ def test_already_published_version_is_rejected(store):
 def test_gate_is_deterministic(store):
     a, b = gate(store, property_change()), gate(store, property_change())
     assert a == b
+
+
+def test_fixture_files_of_other_product_lines_are_protected(store):
+    shared = json.loads((FIXTURES / "layering_and_chaining.json").read_text())
+    kept = [fx for fx in shared if fx["request"]["product_line"] == "property"]
+    report = gate(store, property_change(extra_files={
+        "services/rules/contract/fixtures/layering_and_chaining.json": json.dumps(kept)}))
+    assert any("another product line" in f["message"] for f in errors(report, "paths"))

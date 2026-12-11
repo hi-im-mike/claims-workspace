@@ -15,6 +15,8 @@ from typing import Any
 
 from claims_core.ports import ChatMessage, ChatModelPort, EmbeddingPort
 
+from .rules_authoring_stub import draft_rule_change
+
 _MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
                 "October", "November", "December"]
 # OCR sometimes splits a capital from the rest of the word ("J une"); tolerate one such space.
@@ -147,7 +149,8 @@ def classify_intake(context: dict[str, Any]) -> dict[str, Any]:
             "reason": "keyword match" if best else "no match"}
 
 
-HANDLERS = {"extract_facts": extract_facts, "draft_note": draft_note, "classify_intake": classify_intake}
+HANDLERS = {"extract_facts": extract_facts, "draft_note": draft_note, "classify_intake": classify_intake,
+            "draft_rule_change": draft_rule_change}
 
 
 class OfflineChat(ChatModelPort):

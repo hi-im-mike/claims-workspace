@@ -164,7 +164,8 @@ def get_pack(product_line: str, version: str) -> dict:
     if not record:
         raise HTTPException(404)
     return {"sha256": record["sha256"], "published_by": record["published_by"], "record": record.get("record"),
-            "pack": record["pack"].model_dump(mode="json", by_alias=True)}
+            "pack": record["pack"].model_dump(mode="json", by_alias=True),
+            "compact": record["pack"].model_dump(mode="json", by_alias=True, exclude_defaults=True)}
 
 
 @app.get("/packs/{product_line}/{version}/verify")

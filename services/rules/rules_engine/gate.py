@@ -342,6 +342,13 @@ def _deadlines(result: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in result.items() if k in COMPARED or k.endswith(("_due", "_deadline"))}
 
 
+def _other_lines(items: Any, product_line: str) -> list[str]:
+    if not isinstance(items, list):
+        return []
+    return sorted(json.dumps(fx, sort_keys=True) for fx in items
+                  if isinstance(fx, dict) and fx.get("request", {}).get("product_line") != product_line)
+
+
 def run_gate(change: ChangeInput, store: "Store", *, repo_fixtures: dict[str, list[dict[str, Any]]] | None = None,
              impact_days: int = 30) -> dict[str, Any]:
     report = _Report()
@@ -424,9 +431,13 @@ def run_gate(change: ChangeInput, store: "Store", *, repo_fixtures: dict[str, li
     for path, text in change.files.items():
         if m := FIXTURE_PATH.match(path):
             try:
-                corpus[m["name"]] = json.loads(text)
+                overlay = json.loads(text)
             except json.JSONDecodeError as exc:
                 report.add("replay", "error", f"{path}: invalid JSON: {exc}")
+                continue
+            if _other_lines(corpus.get(m["name"], []), pl) != _other_lines(overlay, pl):
+                report.add("paths", "error", f"{path} changes fixtures of another product line")
+            corpus[m["name"]] = overlay
     fixtures: list[tuple[str, Fixture]] = []
     for name, items in sorted(corpus.items()):
         for item in items if isinstance(items, list) else []:
