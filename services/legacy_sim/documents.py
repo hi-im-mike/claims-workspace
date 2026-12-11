@@ -129,11 +129,12 @@ def render(filename: str, target: Path) -> Path:
     for lines in spec["pages"]:
         pdf.setFont("Helvetica-Bold", 16)
         pdf.drawString(72, height - 80, spec["title"])
-        pdf.setFont("Helvetica", 12)
+        # Courier body text: Tesseract 5.x misreads Helvetica's "J" ("J une", "} une") on these scans.
+        pdf.setFont("Courier", 12)
         y = height - 120
         for line in lines:
             pdf.drawString(72, y, line)
-            y -= 22
+            y -= 24
         pdf.setFont("Helvetica-Oblique", 9)
         pdf.drawString(72, 50, "Fictional demo document. Not a real person or claim.")
         pdf.showPage()
