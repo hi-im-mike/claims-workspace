@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     mlflow_tracking_uri: str = "http://localhost:5000"
     shadow_model_name: str = "claims-escalation-shadow"
     shadow_poll_seconds: float = 30.0
+    metabase_url: str = "http://localhost:3000"
+    metabase_admin_email: str = "admin@claims.local"
+    metabase_admin_password: str = "warehouse-admin-1"
 
     @property
     def enabled_intake_sources(self) -> list[str]:

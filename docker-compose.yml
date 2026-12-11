@@ -152,6 +152,9 @@ services:
   etl:
     <<: *platform
     command: python -m warehouse_etl
+    environment:
+      <<: *platform-env
+      METABASE_URL: http://metabase:3000
     depends_on:
       <<: *after-migrate
       warehouse: { condition: service_healthy }

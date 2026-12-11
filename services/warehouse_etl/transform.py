@@ -109,12 +109,13 @@ def claim_facts(silver: dict[str, list[dict]], obligations: list[dict], events: 
 
 
 def on_time(due: date | None, first_payment: date | None, through: date) -> bool | None:
-    """None until the deadline has passed or a payment exists: a claim is not late before it is due."""
+    """None until the deadline has passed or a payment exists. A load covers all of `through`, so an unpaid
+    obligation due on `through` is already late."""
     if due is None:
         return None
     if first_payment is not None:
         return first_payment <= due
-    return False if due < through else None
+    return False if due <= through else None
 
 
 def kpis(facts: list[dict], silver: dict[str, list[dict]], events: list[dict], through: date) -> list[dict]:

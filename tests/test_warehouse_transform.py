@@ -62,6 +62,8 @@ def test_latest_obligation_wins_per_claim():
 def test_on_time_is_unknown_until_due():
     assert transform.on_time(None, None, THROUGH) is None
     assert transform.on_time(date(2026, 6, 15), None, THROUGH) is None
+    assert transform.on_time(date(2026, 6, 9), None, THROUGH) is None
+    assert transform.on_time(THROUGH, None, THROUGH) is False
     assert transform.on_time(date(2026, 6, 5), None, THROUGH) is False
     assert transform.on_time(date(2026, 6, 5), date(2026, 6, 5), THROUGH) is True
     assert transform.on_time(date(2026, 6, 5), date(2026, 6, 6), THROUGH) is False

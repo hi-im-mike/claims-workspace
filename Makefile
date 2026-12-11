@@ -2,7 +2,8 @@ COMPOSE ?= docker compose
 API ?= http://localhost:8000
 
 .PHONY: up down logs ps build migrate test unit evals reset scenario-continuous scenario-delayed \
-        scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock
+        scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics shadow-score \
+        metabase-setup scorecard clock
 
 up:            ## Build and start the whole stack
 	$(COMPOSE) up -d --build
@@ -62,6 +63,15 @@ etl:                   ## Run the nightly warehouse load now
 
 analytics:             ## Add MLflow, shadow scoring and Metabase
 	$(COMPOSE) --profile analytics up -d --build
+
+shadow-score:          ## Score the latest warehouse load now (MLflow at http://localhost:5000)
+	$(COMPOSE) --profile analytics run --rm shadow-scoring python -m warehouse_etl.shadow_scoring --once
+
+metabase-setup:        ## Connect Metabase (http://localhost:3000) to the warehouse gold schema
+	$(COMPOSE) run --rm --no-deps etl python -m warehouse_etl.metabase_setup
+
+scorecard:             ## Department scorecard as a department head (dev identity)
+	curl -fsS $(API)/api/analytics/scorecard -H 'X-Dev-Role: department_head' && echo
 
 clock:
 	curl -fsS -X POST $(API)/api/admin/clock -H 'content-type: application/json' -d '{"as_of":"$(AS_OF)"}' && echo
