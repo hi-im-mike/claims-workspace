@@ -73,8 +73,10 @@ shadow-score:          ## Score the latest warehouse load now (MLflow at http://
 metabase-setup:        ## Connect Metabase (http://localhost:3000) to the warehouse gold schema
 	$(COMPOSE) run --rm --no-deps etl python -m warehouse_etl.metabase_setup
 
-scorecard:             ## Department scorecard as a department head (dev identity)
-	curl -fsS $(API)/api/analytics/scorecard -H 'X-Dev-Role: department_head' && echo
+scorecard:             ## Department scorecard as the dev department head (sortiz)
+	@TOKEN=$$(curl -fsS -X POST $(API)/api/auth/dev/login -H 'content-type: application/json' -d '{"subject":"sortiz"}' \
+		| python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])') \
+		&& curl -fsS $(API)/api/analytics/scorecard -H "Authorization: Bearer $$TOKEN" && echo
 
 clock:
 	curl -fsS -X POST $(API)/api/admin/clock -H 'content-type: application/json' -d '{"as_of":"$(AS_OF)"}' && echo

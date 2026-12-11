@@ -36,8 +36,8 @@ make scorecard                             # GET /api/analytics/scorecard as a d
 
 `/api/analytics/scorecard`, `/api/analytics/kpis/{metric}` and `/api/analytics/refreshes` return
 aggregates only. Department heads, compliance and platform see every team. Supervisors see their own
-team. Adjusters get 403. Until the identity milestone adds `workbench_api.deps.current_principal`,
-the route accepts `X-Dev-Role` / `X-Dev-Team` headers when `IDENTITY_PROVIDER=dev`.
+team. Adjusters get 403 and requests without a session get 401. The caller comes from
+`workbench_api.deps.current_principal` (session cookie or bearer token), like every other route.
 
 ## Analytics profile
 
