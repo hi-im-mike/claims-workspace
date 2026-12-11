@@ -200,3 +200,10 @@ def test_fixture_files_of_other_product_lines_are_protected(store):
     report = gate(store, property_change(extra_files={
         "services/rules/contract/fixtures/layering_and_chaining.json": json.dumps(kept)}))
     assert any("another product line" in f["message"] for f in errors(report, "paths"))
+
+
+def test_gate_reports_invalid_inputs_schema(store):
+    def bad_inputs(p):
+        rule(p, "PROP-INSPECT-FL")["inputs"] = {"type": "not-a-type"}
+    report = gate(store, property_change(bad_inputs))
+    assert any("invalid inputs schema" in f["message"] for f in errors(report, "schema"))

@@ -97,3 +97,11 @@ def test_evaluate_reports_versions_and_input_hash(client):
 def test_unknown_product_line_is_404(client):
     body = {"product_line": "nope", "jurisdiction": {}, "workflow": "x", "facts": {}, "as_of": "2026-06-09"}
     assert client.post("/evaluate", json=body).status_code == 404
+
+
+def test_invalid_inputs_schema_is_422(client):
+    pack = {"product_line": "x", "pack_version": "1", "effective_from": "2026-01-01", "rules": [
+        {"id": "A", "key": "a", "version": "v1", "inputs": {"type": "not-a-type"}}]}
+    response = client.post("/packs/validate", json=pack)
+    assert response.status_code == 422
+    assert "invalid inputs schema" in json.dumps(response.json())
