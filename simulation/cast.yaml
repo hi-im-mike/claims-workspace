@@ -1,0 +1,17 @@
+# Who plays which seat. Swap a persona by editing a seat, pointing SIM_CAST at another file, or on the command line:
+#   python -m simulation run --cast claimant=opportunistic-claimant --cast adjuster=skeptical-adjuster
+# A seat takes a persona id, id@version, or a path to a persona YAML outside the library.
+claim_id: FL-10428
+seats:
+  claimant: cooperative-claimant
+  employer: employer-hr-contact
+  provider: medical-provider-office
+  adjuster: meticulous-adjuster
+  supervisor: supervisor
+# Template values for scripted (offline) messages; all fictional, matching the demo seed claim.
+vars:
+  claimant: Elena Rivera
+  employer: Gulfline Logistics
+  provider: Bayshore Occupational Health
+  injury_date: June 1, 2026
+  visit_date: June 9, 2026
