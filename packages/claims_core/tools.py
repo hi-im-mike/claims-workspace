@@ -16,7 +16,7 @@ from .authz import Forbidden, require_claim_access
 from .db import engine, fetch_all
 from .models import Claim
 from .ports import Principal
-from .run_tokens import RunToken
+from .run_tokens import RunToken, require_active
 from .search import search_claim
 
 
@@ -73,5 +73,6 @@ def call(name: str, token: RunToken, args: dict[str, Any] | None = None) -> Any:
     principal = _principal(token)
     claim = factory.legacy().get_claim(token.claim_id)
     with engine().connect() as conn:
+        require_active(conn, token)
         require_claim_access(conn, principal, claim)
         return TOOLS[name][2](conn, principal, claim, **args)

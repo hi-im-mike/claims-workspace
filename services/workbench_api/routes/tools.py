@@ -25,5 +25,7 @@ def call_tool(name: str, args: dict[str, Any] | None = None, authorization: str 
         raise HTTPException(401, "invalid run token") from exc
     try:
         return tools.call(name, token, args or {})
+    except InvalidRunToken as exc:
+        raise HTTPException(401, str(exc)) from exc
     except Forbidden as exc:
         raise HTTPException(403, str(exc)) from exc

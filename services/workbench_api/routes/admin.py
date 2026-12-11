@@ -70,7 +70,7 @@ def reset() -> dict:
         execute(conn, """
             truncate writeback_operations, approvals, reviews, obligations, facts, document_chunks, documents,
                      inbox, outbox, change_feed_cursor, assignments, followups, access_grants, intake_items,
-                     intake_cursors, audit.entries restart identity cascade
+                     intake_cursors, audit.entries, run_token_revocations, widget_correlations restart identity cascade
         """)
         execute(conn, """insert into demo_clock (id, as_of) values (1, :d)
                          on conflict (id) do update set as_of = excluded.as_of""", d=get_settings().demo_as_of)

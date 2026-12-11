@@ -36,6 +36,7 @@ class DevIdentity(IdentityPort):
 
     def __init__(self, settings: Settings):
         self.settings = settings
+        self.secret = settings.session_secret or settings.dev_jwt_secret
 
     def personas(self) -> list[dict]:
         return [{**p.model_dump(), "description": DESCRIPTIONS.get(s, "")} for s, p in PERSONAS.items()]
@@ -43,8 +44,8 @@ class DevIdentity(IdentityPort):
     def login(self, subject: str) -> str:
         if subject not in PERSONAS:
             raise KeyError(subject)
-        return session.issue(PERSONAS[subject], secret=self.settings.dev_jwt_secret,
+        return session.issue(PERSONAS[subject], secret=self.secret,
                              ttl_minutes=self.settings.session_ttl_minutes, idp=self.provider)
 
     def authenticate(self, token: str) -> Principal:
-        return session.decode(token, secret=self.settings.dev_jwt_secret, idp=self.provider)
+        return session.decode(token, secret=self.secret, idp=self.provider)
