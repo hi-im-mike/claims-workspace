@@ -35,6 +35,8 @@ Rules: deadlines come from versioned rules, never from a model. Document text ne
 
 ## Commands (do not run without the user's approval)
 
+The step-by-step runbook, including secrets, roles, key vs Entra auth, smoke tests, cost and teardown, is `README.md` in this folder.
+
 ```bash
 # Inputs the user must supply
 SUB=<subscription-id>; RG=<resource-group>; LOC=eastus; FOUNDRY=<foundry-account-name>; PROJECT=claims-workbench
