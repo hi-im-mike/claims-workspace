@@ -206,7 +206,7 @@ def test_reassignment_overlay_moves_access_and_revokes_delegations(db, clean, fa
         with pytest.raises(Forbidden, match="expired"):
             widget_authz.check(conn, correlation_id=widget["correlation_id"], run_id="test-r1",
                                action="review.approve_note", audience="workbench", principal=PERSONAS["jlee"], claim=fl)
-        assert fetch_one(conn, "select 1 from outbox where event_type = 'claim.reassigned' and subject_ref = 'claim:FL-10428'")
+        assert fetch_one(conn, "select 1 from outbox where event_type = 'claim.reassigned' and subject_ref = 'claim/FL-10428'")
         assert fetch_one(conn, "select 1 from audit.entries where action = 'claim.reassigned' and claim_id = 'FL-10428'")
 
 
@@ -219,6 +219,7 @@ def test_department_head_drilldown_is_time_boxed_and_audited(db, clean, fake_leg
         g = authz.grant_access(conn, head, fl, minutes=999, reason="QA sample for June scorecard")
     assert g["kind"] == "drilldown"
     with tx() as conn:
+        assert fetch_one(conn, "select 1 from outbox where event_type = 'claim.access.granted' and subject_ref = 'claim/FL-10428'")
         assert authz.access_reason(conn, head, fl) == "grant"
         assert not authz.can_approve(conn, head, fl)
         minutes = fetch_one(conn, "select extract(epoch from expires_at - now()) / 60 as m from access_grants where grant_id = :g",

@@ -137,7 +137,7 @@ def reassign(conn: Connection, principal: Principal, claim: Claim, to_adjuster: 
     revoke_user_delegations(conn, claim.claim_id, "reassigned")
     audit(conn, actor=principal.subject, action="claim.reassigned", claim_id=claim.claim_id,
           previous=previous, adjuster=to_adjuster, reason=reason)
-    emit_new(conn, CLAIM_REASSIGNED, subject_ref=f"claim:{claim.claim_id}", correlation_id=f"reassign-{uuid.uuid4().hex[:12]}",
+    emit_new(conn, CLAIM_REASSIGNED, subject_ref=f"claim/{claim.claim_id}", correlation_id=f"reassign-{uuid.uuid4().hex[:12]}",
              claim_id=claim.claim_id, claim_version=claim.claim_version)
     return {"claim_id": claim.claim_id, "adjuster": to_adjuster, "previous": previous, "changed": True}
 
@@ -169,7 +169,7 @@ def grant_access(conn: Connection, granter: Principal, claim: Claim, *, grantee:
     """, g=grant_id, p=grantee, c=claim.claim_id, by=granter.subject, m=minutes, r=reason)["expires_at"]
     audit(conn, actor=granter.subject, action=f"access.{kind}", claim_id=claim.claim_id,
           grant_id=grant_id, grantee=grantee, minutes=minutes, reason=reason)
-    emit_new(conn, CLAIM_ACCESS_GRANTED, subject_ref=f"claim:{claim.claim_id}", correlation_id=grant_id,
+    emit_new(conn, CLAIM_ACCESS_GRANTED, subject_ref=f"claim/{claim.claim_id}", correlation_id=grant_id,
              claim_id=claim.claim_id, kind=kind)
     return {"grant_id": grant_id, "principal": grantee, "claim_id": claim.claim_id, "kind": kind,
             "expires_at": expires_at.isoformat()}
