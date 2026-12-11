@@ -16,6 +16,12 @@ from pydantic import BaseModel, Field
 from .config import get_settings
 
 
+class FactSpec(BaseModel):
+    name: str
+    type: str = "string"
+    description: str = ""
+
+
 class Workflow(BaseModel):
     id: str
     name: str
@@ -24,6 +30,7 @@ class Workflow(BaseModel):
     tools: list[str] = Field(default_factory=list)
     prompt: str | None = None
     roles: list[str] = Field(default_factory=lambda: ["adjuster", "supervisor"])
+    facts: list[FactSpec] = Field(default_factory=list)
 
 
 class Card(BaseModel):
@@ -107,7 +114,9 @@ def workflow_context(product_line: str, workflow_id: str | None = None) -> dict[
     return {
         "product_line": product_line,
         "workflow": wf.id,
+        "workflow_name": wf.name,
         "tools": wf.tools,
+        "facts": [f.model_dump() for f in wf.facts],
         "skills": [{"name": s.name, "description": s.description} for s in skills],
         "instructions": "\n\n".join(f"## Skill: {s.name}\n{s.instructions}" for s in skills),
         "prompt": load_prompt(product_line, wf.prompt) if wf.prompt else "",
