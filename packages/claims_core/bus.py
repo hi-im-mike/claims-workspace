@@ -17,7 +17,7 @@ from pika.adapters.blocking_connection import BlockingChannel
 from sqlalchemy.engine import Connection
 
 from .config import get_settings
-from .db import execute, tx
+from .db import execute, fetch_one, tx
 from .events import EventEnvelope
 from .logging import log
 
@@ -86,6 +86,12 @@ class IdempotentConsumer(ABC):
             self.handle(conn, event)
         self.after_commit(event)
         return True
+
+    def already_processed(self, event: EventEnvelope) -> bool:
+        """Cheap pre-check so consumers can skip expensive work before process() repeats the dedupe atomically."""
+        with tx() as conn:
+            return fetch_one(conn, "select 1 from inbox where consumer = :c and event_id = :e",
+                             c=self.name, e=event.event_id) is not None
 
     def after_commit(self, event: EventEnvelope) -> None:
         """Hook for side effects that must happen only after the state change commits."""

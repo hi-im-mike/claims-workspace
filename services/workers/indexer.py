@@ -9,7 +9,7 @@ from sqlalchemy.engine import Connection
 from claims_adapters import factory
 from claims_core import events
 from claims_core.bus import IdempotentConsumer
-from claims_core.db import execute, tx
+from claims_core.db import execute
 from claims_core.events import EventEnvelope
 from claims_core.logging import log
 from claims_core.outbox import emit_new
@@ -37,15 +37,13 @@ class Indexer(IdempotentConsumer):
     event_types = [events.LEGACY_DOCUMENT_ADDED]
 
     def process(self, event: EventEnvelope) -> bool:
+        # Dedupe before OCR and embeddings: a redelivered event must not redo the work or touch document status.
+        if self.already_processed(event):
+            return False
         document_id, claim_id = event.payload["document_id"], event.payload["claim_id"]
         legacy = factory.legacy()
         claim = legacy.get_claim(claim_id)
         doc = next(d for d in legacy.list_documents(claim_id) if d.document_id == document_id)
-        with tx() as conn:
-            execute(conn, """insert into documents (document_id, claim_id, client_id, doc_type, filename, claim_version, status)
-                             values (:d, :c, :cl, :t, :f, :v, 'indexing')
-                             on conflict (document_id) do update set status = 'indexing'""",
-                    d=document_id, c=claim_id, cl=claim.client_id, t=doc.doc_type, f=doc.filename, v=doc.claim_version)
         pages = factory.ocr().extract(legacy.get_document(document_id), doc.content_type)
         pieces = [(p.page, i, text) for p in pages for i, text in enumerate(chunk(p.text))]
         vectors = factory.embeddings().embed([t for _, _, t in pieces])
@@ -54,6 +52,11 @@ class Indexer(IdempotentConsumer):
 
     def handle(self, conn: Connection, event: EventEnvelope) -> None:
         claim, doc, pages, pieces, vectors = self.indexed
+        execute(conn, """insert into documents (document_id, claim_id, client_id, doc_type, filename, claim_version, status)
+                         values (:d, :c, :cl, :t, :f, :v, 'indexing')
+                         on conflict (document_id) do update set status = 'indexing'""",
+                d=doc.document_id, c=claim.claim_id, cl=claim.client_id, t=doc.doc_type, f=doc.filename,
+                v=doc.claim_version)
         execute(conn, "delete from document_chunks where document_id = :d", d=doc.document_id)
         for (page, idx, text), vec in zip(pieces, vectors):
             execute(conn, """insert into document_chunks (document_id, claim_id, client_id, page, chunk_index, content, embedding)
