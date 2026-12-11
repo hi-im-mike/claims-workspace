@@ -74,12 +74,10 @@ def continuous(stack, capabilities):
     return stack
 
 
-INDEXER_BUG = ("worker-indexer marks the document 'indexing' in its own transaction before the inbox check, "
-               "so a duplicate is skipped but the document stays 'indexing' (services/workers/indexer.py)")
 REDELIVER = [
     pytest.param("review.fact.proposed", id="orchestrator"),
     pytest.param("document.indexed", id="extractor"),
-    pytest.param("legacy.document.added", id="indexer", marks=pytest.mark.xfail(reason=INDEXER_BUG, strict=True)),
+    pytest.param("legacy.document.added", id="indexer"),
 ]
 
 
