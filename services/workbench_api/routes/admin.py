@@ -68,7 +68,8 @@ def reset() -> dict:
     _legacy("POST", "/admin/reset")
     with tx() as conn:
         execute(conn, """
-            truncate writeback_operations, approvals, reviews, obligations, facts, document_chunks, documents,
+            truncate action_ids, model_call_cache, checkpoint, run_step, review_run,
+                     writeback_operations, approvals, reviews, obligations, facts, document_chunks, documents,
                      inbox, outbox, change_feed_cursor, assignments, followups, access_grants, intake_items,
                      intake_cursors, audit.entries restart identity cascade
         """)
@@ -93,21 +94,6 @@ def run_token(body: RunTokenRequest) -> dict:
     claim = factory.legacy().get_claim(body.claim_id)
     return {"token": mint(claim_id=claim.claim_id, client_id=claim.client_id, run_id="manual", step_id=body.step_id,
                           allowed_tools=body.tools, acting_identity="demo-admin")}
-
-
-@router.get("/claims/{claim_id}/workflow-state")
-def workflow_state(claim_id: str) -> dict:
-    """Demo inspection of workflow state for one claim. Replaced by the authorized claim API later."""
-    _enabled()
-    from claims_core.db import engine, fetch_all
-
-    with engine().connect() as conn:
-        return {
-            "documents": fetch_all(conn, "select document_id, doc_type, status, pages, claim_version from documents where claim_id = :c order by document_id", c=claim_id),
-            "facts": fetch_all(conn, "select fact_id, name, value, document_id, page, quote, status, source from facts where claim_id = :c and superseded_at is null order by created_at", c=claim_id),
-            "obligation": next(iter(fetch_all(conn, "select obligation_id, rule_id, rule_version, branch, first_payment_due, needs, blockers, labels, provisional, mapper, claim_version, result from obligations where claim_id = :c and superseded_at is null", c=claim_id)), None),
-            "review": next(iter(fetch_all(conn, "select review_id, status, claim_version, draft, draft_sha256, flags, ai_mode from reviews where claim_id = :c and status = 'prepared' order by prepared_at desc limit 1", c=claim_id)), None),
-        }
 
 
 class TestEmail(BaseModel):
