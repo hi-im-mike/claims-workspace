@@ -173,6 +173,11 @@ services:
     command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts --serve-artifacts
     ports: ["5000:5000"]
     volumes: [mlflow-data:/mlflow]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
 
   shadow-scoring:
     <<: *platform
@@ -186,8 +191,9 @@ services:
       MLFLOW_TRACKING_URI: http://mlflow:5000
     command: python -m warehouse_etl.shadow_scoring --loop
     depends_on:
-      mlflow: { condition: service_started }
+      mlflow: { condition: service_healthy }
       warehouse: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
 
   metabase:
     profiles: [analytics]
@@ -195,6 +201,9 @@ services:
     ports: ["3000:3000"]
     volumes: [metabase-data:/metabase-data]
     environment: { MB_DB_FILE: /metabase-data/metabase.db }
+    depends_on:
+      warehouse: { condition: service_healthy }
+    restart: unless-stopped
 
   # ---- test profile: docker compose --profile test run --rm evals -----------------------
   evals:

@@ -74,6 +74,15 @@ class Settings(BaseSettings):
     worker_poll_seconds: float = 2.0
     writeback_reconcile_grace_seconds: float = 5.0
 
+    # --- warehouse and analytics ---
+    etl_run_hour: int = 2
+    etl_lag_days: int = 1
+    etl_poll_seconds: float = 30.0
+    warehouse_reader_password: str = "metabase-reader"
+    mlflow_tracking_uri: str = "http://localhost:5000"
+    shadow_model_name: str = "claims-escalation-shadow"
+    shadow_poll_seconds: float = 30.0
+
     @property
     def enabled_intake_sources(self) -> list[str]:
         return [s.strip() for s in self.intake_sources.split(",") if s.strip()]
