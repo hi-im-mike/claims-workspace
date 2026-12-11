@@ -197,6 +197,7 @@ services:
     environment: { MB_DB_FILE: /metabase-data/metabase.db }
 
   # ---- test profile: docker compose --profile test run --rm evals -----------------------
+  # Brings up the pipeline it replays through. EVALS_REQUIRE pins capabilities that must not skip.
   evals:
     <<: *platform
     profiles: [test]
@@ -204,9 +205,19 @@ services:
     environment:
       <<: *platform-env
       API_BASE_URL: http://api:8000
-    command: pytest -q evals
+      EVALS_REQUIRE: ${EVALS_REQUIRE:-}
+      EVALS_REPORT: /reports/evals-report.json
+      PYTHONPATH: /app
+    volumes: ["./evals-report:/reports"]
+    command: pytest -q -p no:cacheprovider evals
     depends_on:
       api: { condition: service_healthy }
+      rules: { condition: service_healthy }
+      relay: { condition: service_started }
+      change-feed: { condition: service_started }
+      worker-indexer: { condition: service_started }
+      worker-extractor: { condition: service_started }
+      worker-orchestrator: { condition: service_started }
 
 volumes:
   workbench-data:

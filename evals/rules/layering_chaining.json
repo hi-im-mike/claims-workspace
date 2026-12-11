@@ -1,0 +1,143 @@
+[
+  {
+    "name": "layering_hialeah_water_county_extension_not_applicable",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "FL", "county": "Miami-Dade", "city": "Hialeah"},
+      "workflow": "inspection", "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "water"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-FL", "inspection_due": "2026-06-17", "needs": []},
+      "outcomes_by_rule": {"PROP-INSPECT-MIAMI-DADE": "not_applicable"},
+      "rule_versions_include": ["PROP-INSPECT-MIAMI-DADE@v1", "PROP-INSPECT-FL@v1"],
+      "rule_versions_exclude": ["PROP-INSPECT-DEFAULT@v1", "PROP-INSPECT-MIAMI@v1"]
+    }
+  },
+  {
+    "name": "layering_city_of_miami_replaces_regardless_of_cause",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "FL", "county": "Miami-Dade", "city": "Miami"},
+      "workflow": "inspection", "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "water"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-MIAMI", "inspection_due": "2026-06-13", "needs": ["building_permit_history"]},
+      "rule_versions_include": ["PROP-INSPECT-MIAMI@v1"],
+      "rule_versions_exclude": ["PROP-INSPECT-MIAMI-DADE@v1", "PROP-INSPECT-FL@v1", "PROP-INSPECT-DEFAULT@v1"]
+    }
+  },
+  {
+    "name": "layering_city_name_without_its_county_does_not_match_city_rule",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "FL", "city": "Miami"},
+      "workflow": "inspection", "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "wind"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-FL", "inspection_due": "2026-06-17"},
+      "rule_versions_exclude": ["PROP-INSPECT-MIAMI@v1", "PROP-INSPECT-MIAMI-DADE@v1"]
+    }
+  },
+  {
+    "name": "layering_same_city_name_in_another_state_falls_to_default",
+    "request": {
+      "product_line": "property",
+      "jurisdiction": {"state": "OK", "county": "Ottawa", "city": "Miami"},
+      "workflow": "inspection", "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-03", "loss_cause": "wind"}
+    },
+    "expected": {
+      "result": {"rule_id": "PROP-INSPECT-DEFAULT", "inspection_due": "2026-06-18"},
+      "rule_versions_exclude": ["PROP-INSPECT-MIAMI@v1", "PROP-INSPECT-FL@v1"]
+    }
+  },
+  {
+    "name": "chaining_vacancy_exactly_60_days_is_not_vacant",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL", "county": "Orange", "city": "Orlando"},
+      "workflow": "coverage_review", "as_of": "2026-06-09",
+      "facts": {"police_report_number": "OPD-26-118204", "site_secured": true,
+                "last_activity_date": "2026-03-29", "loss_date": "2026-05-28"}
+    },
+    "expected": {
+      "result": {"outcome": "proceed_to_adjustment"},
+      "outcomes": {"police_report": "yes", "vacancy_exclusion": "no", "coverage_recommendation": "proceed_to_adjustment"}
+    }
+  },
+  {
+    "name": "chaining_vacancy_61_days_refers",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL", "county": "Orange", "city": "Orlando"},
+      "workflow": "coverage_review", "as_of": "2026-06-09",
+      "facts": {"police_report_number": "OPD-26-118204", "site_secured": true,
+                "last_activity_date": "2026-03-28", "loss_date": "2026-05-28"}
+    },
+    "expected": {
+      "result": {"outcome": "refer_to_coverage_review"},
+      "outcomes": {"police_report": "yes", "vacancy_exclusion": "yes"}
+    }
+  },
+  {
+    "name": "chaining_both_conditions_fail_collects_needs_and_labels",
+    "request": {
+      "product_line": "builders_risk",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "coverage_review", "as_of": "2026-06-09",
+      "facts": {"site_secured": false, "last_activity_date": "2026-01-15", "loss_date": "2026-05-28"}
+    },
+    "expected": {
+      "result": {"outcome": "refer_to_coverage_review", "needs": ["police_report_number"],
+                 "labels": ["protective_safeguards_question", "illustrative", "coverage_question"]},
+      "outcomes": {"police_report": "no", "vacancy_exclusion": "yes", "site_secured": "no"}
+    }
+  },
+  {
+    "name": "chaining_wc_missing_notice_stops_the_florida_chain",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL", "county": "Hillsborough", "city": "Tampa"},
+      "workflow": "first_payment", "as_of": "2026-06-09",
+      "facts": {"injury_date": "2026-06-01", "disability_start_date": "2026-06-01", "disability_continuous": true,
+                "disability_verified_through": "2026-06-09", "employer_payroll_on_file": true}
+    },
+    "expected": {
+      "result": {"rule_id": "FL-440.20(2)(a)", "outcome": "insufficient_inputs", "needs": ["notice_date"], "blockers": []},
+      "outcomes": {"notice_received": "no", "waiting_week": "not_applicable"},
+      "rule_versions_exclude": ["WC-FIRST-PAYMENT-MANUAL@v1"]
+    }
+  },
+  {
+    "name": "chaining_wc_waiting_week_not_yet_payable_on_day_21",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "first_payment", "as_of": "2026-06-21",
+      "facts": {"notice_date": "2026-06-01", "injury_date": "2026-06-01", "disability_start_date": "2026-06-01",
+                "disability_continuous": true, "disability_verified_through": "2026-06-21", "employer_payroll_on_file": true}
+    },
+    "expected": {
+      "result": {"branch": "immediate_continuous", "first_payment_due": "2026-06-15"},
+      "outcomes": {"waiting_week": "not_yet"}
+    }
+  },
+  {
+    "name": "chaining_wc_georgia_skips_state_chain_entirely",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "GA", "county": "Chatham", "city": "Savannah"},
+      "workflow": "first_payment", "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-05", "injury_date": "2026-06-05", "disability_start_date": "2026-06-05",
+                "disability_continuous": true, "disability_verified_through": "2026-06-09", "employer_payroll_on_file": true}
+    },
+    "expected": {
+      "result": {"rule_id": "WC-FIRST-PAYMENT-MANUAL", "outcome": "manual_review", "first_payment_due": null},
+      "outcomes": {"notice_received": "yes", "waiting_week": null},
+      "rule_versions_exclude": ["FL-440.20(2)(a)@v1", "FL-440.12(1)@v1"]
+    }
+  }
+]
