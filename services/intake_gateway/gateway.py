@@ -88,15 +88,17 @@ def record_route(conn: Any, intake_id: str, source: str, result: Classification,
              confidence=result.confidence, routed_to=result.routed_to)
 
 
-def classify_next() -> str | None:
-    """Classify the oldest unclassified item. Returns its intake_id, or None when the queue is empty."""
+def classify_next(sources: list[str]) -> str | None:
+    """Classify the oldest unclassified item from `sources`. Returns its intake_id, or None when none is left."""
     settings = get_settings()
     deferred = None
     with tx() as conn:
         row = fetch_one(
             conn,
             """select intake_id, source, subject, body, attachments, attempts from intake_items
-               where status = 'received' order by received_at, intake_id limit 1 for update skip locked""",
+               where status = 'received' and source = any(:sources)
+               order by received_at, intake_id limit 1 for update skip locked""",
+            sources=sources,
         )
         if row is None:
             return None
@@ -126,11 +128,11 @@ class RetryLater(Exception):
     """The item could not be classified now; it stays queued."""
 
 
-def classify_pending(limit: int = 50) -> int:
+def classify_pending(sources: list[str], limit: int = 50) -> int:
     done = 0
     for _ in range(limit):
         try:
-            if classify_next() is None:
+            if classify_next(sources) is None:
                 break
         except RetryLater:
             break
@@ -157,7 +159,7 @@ def run_once(sources: list[IntakeSourcePort]) -> dict[str, int]:
         except Exception as exc:
             stats["errors"] += 1
             log(logger, "intake poll failed", source=source.name, error=type(exc).__name__)
-    stats["classified"] = classify_pending()
+    stats["classified"] = classify_pending([s.name for s in sources])
     return stats
 
 
