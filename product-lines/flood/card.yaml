@@ -1,0 +1,14 @@
+id: flood
+name: Flood
+tagline: NFIP-style flood losses and proof-of-loss windows
+accent: "#005b70"
+status: pilot
+default_workflow: proof_of_loss
+workflows: [proof_of_loss]
+intake_keywords: [flood, rising water, storm surge, nfip, proof of loss, ground floor, water entered, elevation certificate]
+rule_packs: [proof-of-loss]
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}

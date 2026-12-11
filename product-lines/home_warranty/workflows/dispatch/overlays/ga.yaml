@@ -1,0 +1,4 @@
+applies_to: {state: GA}
+widget:
+  params:
+    jurisdiction_note: Georgia HVAC outages get priority dispatch

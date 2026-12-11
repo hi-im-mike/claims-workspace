@@ -2,7 +2,7 @@ COMPOSE ?= docker compose
 API ?= http://localhost:8000
 
 .PHONY: up down logs ps build migrate test unit evals reset scenario-continuous scenario-delayed \
-        scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock
+        scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock cards-lint
 
 up:            ## Build and start the whole stack
 	$(COMPOSE) up -d --build
@@ -26,6 +26,9 @@ migrate:
 unit:          ## Unit tests (platform + rules) inside containers
 	$(COMPOSE) run --rm --no-deps api pytest -q tests
 	$(COMPOSE) run --rm --no-deps rules pytest -q tests
+
+cards-lint:    ## Card schema, layering, UX and widget-template lint for every product line
+	$(COMPOSE) run --rm --no-deps api python -m claims_core.card_lint
 
 evals:         ## Release evals against the running stack
 	$(COMPOSE) --profile test run --rm evals

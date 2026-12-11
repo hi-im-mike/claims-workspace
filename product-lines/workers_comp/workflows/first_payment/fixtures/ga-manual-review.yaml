@@ -1,0 +1,10 @@
+name: Georgia has no state rule loaded, so first payment routes to manual review
+claim: {claim_id: GA-10441, jurisdiction: {state: GA, county: Chatham, city: Savannah}, loss_date: 2026-06-05, notice_date: 2026-06-05}
+facts:
+  - {name: disability_start_date, value: "2026-06-05", status: verified}
+  - {name: disability_verified_through, value: "2026-06-08", status: verified}
+expect:
+  inputs: {notice_date: "2026-06-05", disability_start_date: "2026-06-05"}
+  missing: []
+  provisional: false
+  result: {outcome: manual_review, needs: [jurisdiction_rule_pack], labels: [no_state_rule]}

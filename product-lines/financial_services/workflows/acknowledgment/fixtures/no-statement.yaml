@@ -1,0 +1,8 @@
+name: No account statement yet, so the balance is missing
+claim: {claim_id: FS-70001, jurisdiction: {state: NC, county: Mecklenburg, city: Charlotte}, loss_date: 2026-06-01, notice_date: 2026-06-02}
+facts: []
+expect:
+  inputs: {balance: null}
+  missing: [balance]
+  provisional: false
+  result: {acknowledgment_due: "2026-06-17"}

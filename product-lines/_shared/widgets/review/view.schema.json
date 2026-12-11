@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ui://claims/schemas/review-view/1",
+  "title": "Review card view model",
+  "description": "What the host sends the review widget (initial toolOutput, card.get_view and x-claims/notifications/view-patched). Built per run and audience by the card view-model projection; the widget renders it and holds no other data.",
+  "type": "object",
+  "required": ["view_version", "audience", "card", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "view_version": {"type": "integer", "minimum": 0},
+    "audience": {"enum": ["workbench", "teams"]},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "card": {
+      "type": "object",
+      "required": ["card_id", "card_sha"],
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {"type": "string"},
+        "card_sha": {"type": "string"},
+        "title": {"type": "string"},
+        "params": {"type": "object"},
+        "primary_actions": {
+          "description": "Copied from the resolved card for this audience (cards.describe). At most two per mode.",
+          "type": "object",
+          "properties": {
+            "inline": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
+            "fullscreen": {"type": "array", "items": {"type": "string"}, "maxItems": 2}
+          },
+          "additionalProperties": false
+        },
+        "confirm": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "claim": {
+      "description": "Shown only when hostContext says the host has no claim header (Teams).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {"type": "string"},
+        "claim_version": {"type": "integer"},
+        "label": {"type": "string"}
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {"enum": ["loading", "empty", "ready", "success", "error", "stale"]},
+        "tone": {"enum": ["default", "emphasis", "warning", "attention", "good"]},
+        "message": {"type": "string"},
+        "recovery_action": {"type": "string"}
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string"},
+        "due": {"type": ["string", "null"], "format": "date"},
+        "outcome": {"type": ["string", "null"]},
+        "rule_id": {"type": ["string", "null"]},
+        "rule_version": {"type": ["string", "null"]},
+        "provisional": {"type": "boolean"},
+        "blockers": {"type": "array", "items": {"type": "string"}},
+        "needs": {"type": "array", "items": {"type": "string"}},
+        "labels": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "label", "value", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "fact_id": {"type": "string"},
+          "name": {"type": "string"},
+          "label": {"type": "string"},
+          "value": {"type": ["string", "number", "boolean", "null"]},
+          "status": {"enum": ["proposed", "verified", "edited", "rejected"]},
+          "citation": {
+            "description": "Omitted in the summary (Teams) audience.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "document_id": {"type": "string"},
+              "page": {"type": "integer"},
+              "quote": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "message"],
+        "additionalProperties": false,
+        "properties": {"name": {"type": "string"}, "message": {"type": "string"}}
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string"},
+        "draft_sha256": {"type": "string"},
+        "claim_version": {"type": "integer"},
+        "status": {"enum": ["prepared", "approved", "voided", "written"]}
+      }
+    },
+    "actions": {
+      "description": "Actions offered in this view. Keys must be in the resolved widget.actions for the audience; the host re-checks on every tools/call.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "enabled"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string"},
+          "label": {"type": "string"},
+          "enabled": {"type": "boolean"},
+          "reason": {"type": "string"},
+          "args": {"type": "object"},
+          "confirm_summary": {"type": "string"}
+        }
+      }
+    },
+    "open_link": {"type": "string", "format": "uri"}
+  }
+}

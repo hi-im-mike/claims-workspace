@@ -1,0 +1,8 @@
+name: State without its own rule uses the product-line inspection window
+claim: {claim_id: PR-20003, jurisdiction: {state: NC, county: Wake, city: Raleigh}, loss_date: 2026-06-01, notice_date: 2026-06-01}
+facts: []
+expect:
+  inputs: {notice_date: "2026-06-01", loss_date: "2026-06-01", loss_cause: null}
+  missing: []
+  provisional: false
+  result: {rule_id: PROP-INSPECT-DEFAULT, inspection_due: "2026-06-16"}

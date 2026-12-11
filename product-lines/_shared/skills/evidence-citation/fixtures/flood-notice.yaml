@@ -1,0 +1,11 @@
+name: Flood first notice
+card: flood.proof_of_loss
+pages:
+  - document_id: DOC-FX-FD
+    text: |
+      FLOOD FIRST NOTICE OF LOSS
+      Date of loss: May 30, 2026
+      Cause: Flood. Rising water entered the ground floor.
+expect:
+  facts: {loss_date: "2026-05-30", loss_cause: flood}
+  flags: []

@@ -1,0 +1,9 @@
+name: Legacy has no loss date yet; the proposed document date makes the deadline provisional
+claim: {claim_id: FD-50002, jurisdiction: {state: TX, county: Harris, city: Houston}, notice_date: 2026-06-01}
+facts:
+  - {name: loss_date, value: "2026-05-31"}
+expect:
+  inputs: {loss_date: "2026-05-31"}
+  missing: []
+  provisional: true
+  result: {proof_of_loss_due: "2026-07-30"}

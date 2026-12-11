@@ -1,0 +1,5 @@
+applies_to: {state: FL, county: Miami-Dade, city: Miami}
+widget:
+  params:
+    jurisdiction_note: City of Miami inspection window; building permit history is required
+    show_wind_mitigation: false

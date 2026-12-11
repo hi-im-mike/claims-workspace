@@ -1,0 +1,9 @@
+name: Georgia HVAC failure gets priority dispatch
+claim: {claim_id: HW-40001, jurisdiction: {state: GA, county: Fulton, city: Atlanta}, loss_date: 2026-06-06, notice_date: 2026-06-06}
+facts:
+  - {name: system, value: hvac}
+expect:
+  inputs: {notice_date: "2026-06-06", system: hvac}
+  missing: []
+  provisional: true
+  result: {rule_id: HW-DISPATCH-SLA, labels: [priority_dispatch]}

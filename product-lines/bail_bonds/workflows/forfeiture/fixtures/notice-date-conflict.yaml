@@ -1,0 +1,10 @@
+name: Notice on file differs from the date on the court's notice (default 30-day window outside Florida)
+claim: {claim_id: BB-60002, jurisdiction: {state: GA, county: Fulton, city: Atlanta}, loss_date: 2026-06-01, notice_date: 2026-06-04}
+facts:
+  - {name: forfeiture_notice_date, value: "2026-06-02"}
+expect:
+  inputs: {notice_date: "2026-06-04"}
+  missing: []
+  provisional: false
+  conflicts: [forfeiture_notice_date]
+  result: {rule_id: BB-CURE-DEFAULT, cure_deadline: "2026-07-04"}

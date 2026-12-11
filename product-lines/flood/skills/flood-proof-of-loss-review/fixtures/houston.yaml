@@ -1,0 +1,8 @@
+name: Flood proof of loss names the deadline
+context:
+  claim: {claim_id: FD-50001, product_line: flood, claimant: Fixture Insured, jurisdiction: {state: TX}}
+  obligation: {rule_id: FLD-PROOF-OF-LOSS, rule_version: v1, outcome: null, proof_of_loss_due: "2026-07-29",
+               needs: [], blockers: [], labels: [illustrative, compliance_to_confirm]}
+  facts: []
+expect:
+  contains: [FD-50001, FLD-PROOF-OF-LOSS, proof of loss due July 29]

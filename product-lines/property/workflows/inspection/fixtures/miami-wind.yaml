@@ -1,0 +1,11 @@
+name: City of Miami wind loss (the city rule replaces the county and state rules)
+claim: {claim_id: PR-20001, jurisdiction: {state: FL, county: Miami-Dade, city: Miami}, loss_date: 2026-06-02, notice_date: 2026-06-03}
+facts:
+  - {name: loss_date, value: "2026-06-02"}
+  - {name: loss_cause, value: wind}
+expect:
+  inputs: {notice_date: "2026-06-03", loss_date: "2026-06-02", loss_cause: wind}
+  missing: []
+  provisional: true
+  result: {rule_id: PROP-INSPECT-MIAMI, inspection_due: "2026-06-13",
+           needs: [building_permit_history]}
