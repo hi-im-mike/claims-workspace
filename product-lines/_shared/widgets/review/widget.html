@@ -668,13 +668,19 @@ var CardRuntime = (function () {
     var confirm = keys["review.confirm_fact"], edit = keys["review.edit_fact"], open = keys["card.open_document"];
     var items = facts.map(function (f) {
       var c = f.citation, id = f.fact_id || f.name, sr = '<span class="cw-sr-only"> ' + esc(f.label) + "</span>";
+      var pv = local.previews[id];
+      var toggle = "";
+      if (c && c.page && open && open.enabled) {
+        toggle = pv != null
+          ? '<button type="button" class="cw-button link" data-action="local.hide-preview" data-id="' + esc(id) + '" aria-expanded="true" aria-controls="preview-' +
+            esc(R.slug(id)) + '">Hide page' + sr + "</button>"
+          : '<button type="button" class="cw-button link" data-action="card.open_document" data-id="' + esc(id) + '" data-doc="' + esc(c.document_id) +
+            '" data-page="' + esc(c.page) + '" aria-expanded="false"' + (busy ? " disabled" : "") + ">Preview page" + sr + "</button>";
+      }
       var cite = c ? "<blockquote>" + esc(c.quote) + '<div class="row cw-caption">' + R.icon("document") + "<span>" + esc(c.document_id) +
-        (c.page ? ", page " + esc(c.page) : "") + "</span>" + (open && open.enabled && c.page
-          ? '<button type="button" class="cw-button link" data-action="card.open_document" data-id="' + esc(id) + '" data-doc="' +
-            esc(c.document_id) + '" data-page="' + esc(c.page) + '"' + (busy ? " disabled" : "") + ">Preview page" + sr + "</button>" : "") + "</div></blockquote>" : "";
-      var pv = c && local.previews[c.document_id + "|" + c.page];
-      var preview = pv != null ? '<div class="preview" role="region" tabindex="0" aria-label="' + esc(c.document_id) + ", page " + esc(c.page) +
-        '">' + esc(pv || "No text was indexed for this page.") + "</div>" : "";
+        (c.page ? ", page " + esc(c.page) : "") + "</span>" + toggle + "</div></blockquote>" : "";
+      var preview = pv != null ? '<div class="preview" id="preview-' + esc(R.slug(id)) + '" role="region" tabindex="0" aria-label="' + esc(c.document_id) +
+        ", page " + esc(c.page) + '">' + esc(pv || "No text was indexed for this page.") + "</div>" : "";
       var acts = "";
       if (local.editing === id) acts = editField(f);
       else {
@@ -753,6 +759,7 @@ var CardRuntime = (function () {
       else if (key === "local.tab") { local.tab = id; ui.focusLater("local.tab|" + id); ui.render(); }
       else if (key === "local.edit") { local.editing = id; local.editValue = null; local.editError = null; ui.focusLater("#edit-value"); ui.render(); }
       else if (key === "local.cancel-edit") { local.editing = null; local.editError = null; ui.focusLater("local.edit|" + id); ui.render(); }
+      else if (key === "local.hide-preview") { delete local.previews[id]; ui.focusLater("card.open_document|" + id); ui.render(); }
       else if (key === "local.discard-draft") { local.draft = null; local.draftError = null; ui.focusLater("#draft-text"); ui.render(); }
     },
     argsFor: function (key, el, args, ui) {
@@ -761,6 +768,7 @@ var CardRuntime = (function () {
       if (key === "card.open_document") {
         args.document_id = el.getAttribute("data-doc");
         args.page = Number(el.getAttribute("data-page"));
+        local.previewFor = id;
         return;
       }
       if (key === "review.confirm_fact" && id) { delete args.fact_ids; args.fact_id = id; return; }
@@ -784,7 +792,8 @@ var CardRuntime = (function () {
     onResult: function (key, args, result, ui) {
       var sc = result.structuredContent || {};
       if (key === "card.open_document") {
-        local.previews[args.document_id + "|" + args.page] = sc.text || "";
+        local.previews[local.previewFor] = sc.text || "";
+        ui.focusLater("local.hide-preview|" + local.previewFor);
         ui.announce("Page preview opened");
         return true;
       }

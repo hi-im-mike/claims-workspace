@@ -105,8 +105,9 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 640px) {
   .topbar { padding: var(--spacingS) var(--spacingM); }
   .tools { margin-left: 0; width: 100%; }
-  .tool select { max-width: none; flex: 1 1 140px; }
-  .tool { flex: 1 1 160px; }
+  .tool { flex: 1 1 100%; white-space: nowrap; }
+  .tool select { max-width: none; flex: 1 1 auto; min-width: 0; }
+  .nav-button { flex: 1 1 100%; }
   .card-frame-fullscreen .card-frame-iframe { height: clamp(480px, calc(100dvh - 72px), 1600px); }
   table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   table.stack tr { display: block; border-bottom: var(--strokeWidthThin) solid var(--colorNeutralStroke2); padding: var(--spacingS) 0; }
