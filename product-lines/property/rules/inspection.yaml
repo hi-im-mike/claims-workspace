@@ -1,0 +1,53 @@
+product_line: property
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: >
+  Illustrative sample rules for framework testing (not legal guidance). Shows layering:
+  product line default -> Florida -> Miami-Dade County (extends Florida) -> City of Miami (replaces).
+rules:
+  - id: PROP-INSPECT-DEFAULT
+    key: inspection_deadline
+    version: v1
+    title: Schedule inspection
+    workflow: inspection
+    primary: true
+    then:
+      outcome_from: branch
+      labels: [illustrative]
+      calc: {name: days_after, args: {base: {var: notice_date}, days: 15, label: inspection_due}}
+
+  - id: PROP-INSPECT-FL
+    key: inspection_deadline
+    version: v1
+    title: Florida inspection window (illustrative)
+    workflow: inspection
+    scope: {state: FL}
+    primary: true
+    then:
+      outcome_from: branch
+      labels: [illustrative]
+      calc: {name: days_after, args: {base: {var: notice_date}, days: 14, label: inspection_due}}
+
+  - id: PROP-INSPECT-MIAMI-DADE
+    key: inspection_deadline
+    version: v1
+    title: Miami-Dade wind mitigation documentation (extends Florida)
+    workflow: inspection
+    scope: {state: FL, county: Miami-Dade}
+    mode: extend
+    when: {"==": [{"var": "loss_cause"}, wind]}
+    then: {outcome: documentation_required, needs: [wind_mitigation_report], labels: [illustrative]}
+    else: {outcome: not_applicable}
+
+  - id: PROP-INSPECT-MIAMI
+    key: inspection_deadline
+    version: v1
+    title: City of Miami inspection window (replaces county and state)
+    workflow: inspection
+    scope: {state: FL, county: Miami-Dade, city: Miami}
+    primary: true
+    then:
+      outcome_from: branch
+      needs: [building_permit_history]
+      labels: [illustrative]
+      calc: {name: days_after, args: {base: {var: notice_date}, days: 10, label: inspection_due}}

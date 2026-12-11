@@ -1,0 +1,5 @@
+applies_to: {state: FL}
+widget:
+  params:
+    statute: "Fla. Stat. § 903.27 (verify)"
+    jurisdiction_note: Florida cure window, compliance to confirm

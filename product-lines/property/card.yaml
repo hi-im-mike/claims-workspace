@@ -1,0 +1,14 @@
+id: property
+name: Property
+tagline: Homeowners and commercial property losses and inspection windows
+accent: "#0f6cbd"
+status: pilot
+default_workflow: inspection
+workflows: [inspection]
+intake_keywords: [roof, wind, hail, water damage, water intrusion, fire, property damage, homeowners, inspection, first notice of loss, mitigation]
+rule_packs: [inspection]
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}

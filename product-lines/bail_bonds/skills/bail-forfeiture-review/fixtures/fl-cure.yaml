@@ -1,0 +1,8 @@
+name: Florida cure window names the deadline
+context:
+  claim: {claim_id: BB-60001, product_line: bail_bonds, claimant: Fixture Agency, jurisdiction: {state: FL}}
+  obligation: {rule_id: BB-CURE-FL, rule_version: v1, cure_deadline: "2026-08-02", needs: [], blockers: [],
+               labels: [illustrative, compliance_to_confirm]}
+  facts: []
+expect:
+  contains: [BB-60001, BB-CURE-FL, cure deadline August 2]

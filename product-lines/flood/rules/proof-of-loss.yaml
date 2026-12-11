@@ -1,0 +1,16 @@
+product_line: flood
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: Illustrative sample rule for framework testing. Verify current FEMA/NFIP guidance before use.
+rules:
+  - id: FLD-PROOF-OF-LOSS
+    key: proof_of_loss_due
+    version: v1
+    title: Proof of loss window
+    workflow: proof_of_loss
+    primary: true
+    citation: {label: "NFIP Standard Flood Insurance Policy, proof of loss (verify current guidance)"}
+    then:
+      outcome_from: branch
+      labels: [illustrative, compliance_to_confirm]
+      calc: {name: days_after, args: {base: {var: loss_date}, days: 60, label: proof_of_loss_due}}

@@ -1,0 +1,10 @@
+name: Balance above the second-review threshold
+claim: {claim_id: FS-70001, jurisdiction: {state: NC, county: Mecklenburg, city: Charlotte}, loss_date: 2026-06-01, notice_date: 2026-06-02}
+facts:
+  - {name: balance, value: 31250.0}
+  - {name: unemployment_start_date, value: "2026-05-29"}
+expect:
+  inputs: {notice_date: "2026-06-02", balance: 31250.0, unemployment_start_date: "2026-05-29"}
+  missing: []
+  provisional: true
+  result: {rule_id: FS-ACK-DEFAULT, acknowledgment_due: "2026-06-17", labels: [second_review_required]}

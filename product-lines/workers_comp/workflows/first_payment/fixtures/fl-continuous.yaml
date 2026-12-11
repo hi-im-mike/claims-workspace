@@ -1,0 +1,14 @@
+name: Florida, off work continuously since the injury
+claim: {claim_id: FL-10428, jurisdiction: {state: FL, county: Hillsborough, city: Tampa}, loss_date: 2026-06-01, notice_date: 2026-06-01, claim_version: 7}
+facts:
+  - {name: disability_start_date, value: "2026-06-01"}
+  - {name: disability_continuous, value: true}
+  - {name: disability_verified_through, value: "2026-06-09"}
+as_of: 2026-06-09
+expect:
+  inputs: {notice_date: "2026-06-01", injury_date: "2026-06-01", disability_start_date: "2026-06-01",
+           disability_continuous: true, disability_verified_through: "2026-06-09", employer_payroll_on_file: false}
+  missing: []
+  provisional: true
+  result: {rule_id: "FL-440.20(2)(a)", outcome: immediate_continuous, first_payment_due: "2026-06-15",
+           blockers: [employer_payroll_pending]}

@@ -1,0 +1,50 @@
+# Packs the rules service must refuse at /packs/validate (422) with a detail naming the problem.
+# The contract's own invalid packs (services/rules/contract/fixtures/packs) are replayed as well.
+- name: self_dependency
+  detail: cycle
+  pack:
+    product_line: eval_line
+    pack_version: "0.0.1"
+    effective_from: 2026-01-01
+    rules:
+      - {id: SELF, key: self, version: v1, when: {"rule_outcome": [self, "yes"]}}
+
+- name: unknown_calculator
+  detail: unknown calculator
+  pack:
+    product_line: eval_line
+    pack_version: "0.0.1"
+    effective_from: 2026-01-01
+    rules:
+      - id: CALC
+        key: calc
+        version: v1
+        then: {calc: {name: pay_everyone_now, args: {}}}
+
+- name: duplicate_rule_version
+  detail: duplicate
+  pack:
+    product_line: eval_line
+    pack_version: "0.0.1"
+    effective_from: 2026-01-01
+    rules:
+      - {id: DUP, key: dup, version: v1}
+      - {id: DUP, key: dup, version: v1, scope: {state: FL}}
+
+- name: chain_to_rule_outside_pack
+  detail: unknown rule keys
+  pack:
+    product_line: eval_line
+    pack_version: "0.0.1"
+    effective_from: 2026-01-01
+    rules:
+      - {id: DOWNSTREAM, key: downstream, version: v1, depends_on: [missing_upstream]}
+
+- name: invalid_input_schema
+  detail: invalid inputs schema
+  pack:
+    product_line: eval_line
+    pack_version: "0.0.1"
+    effective_from: 2026-01-01
+    rules:
+      - {id: SCHEMA, key: schema, version: v1, inputs: {type: not-a-json-schema-type}}

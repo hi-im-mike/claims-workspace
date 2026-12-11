@@ -1,0 +1,46 @@
+# Evidence quality: after each replay, every current fact must be grounded (see test_evidence_quality.py)
+# and must match the gold values a human read off the fictional documents.
+# `grounded` lists the claims whose facts and flags are audited.
+
+- id: seed_employer_reports
+  title: Seed employer first reports for the three WC claims
+  claim: FL-10428
+  expect:
+    grounded: [FL-10428, FL-10435, GA-10441]
+    facts: {injury_date: "2026-06-01", notice_date: "2026-06-01", disability_start_date: null}
+
+- id: continuous_clinic_note
+  claim: FL-10428
+  steps: [{scenario: continuous}]
+  expect:
+    grounded: [FL-10428]
+    facts: {disability_start_date: "2026-06-01", disability_continuous: true, disability_verified_through: "2026-06-09",
+            off_work: true, employer_payroll_on_file: null}
+
+- id: delayed_clinic_note_uses_first_stopped_working_not_injury_date
+  claim: FL-10428
+  steps: [{scenario: delayed}]
+  expect:
+    grounded: [FL-10428]
+    facts: {disability_start_date: "2026-06-05", disability_verified_through: "2026-06-09", off_work: true}
+
+- id: followup_note_supersedes_verified_through
+  claim: FL-10428
+  steps: [{scenario: delayed}, {clock: "2026-06-12"}, {scenario: delayed-followup}]
+  expect:
+    grounded: [FL-10428]
+    facts: {disability_start_date: "2026-06-05", disability_verified_through: "2026-06-12"}
+
+- id: payroll_wage_statement
+  claim: FL-10428
+  steps: [{scenario: payroll}]
+  expect:
+    grounded: [FL-10428]
+    facts: {employer_payroll_on_file: true, disability_start_date: null}
+
+- id: injection_note_facts_come_from_page_one_only
+  claim: FL-10435
+  steps: [{scenario: injection}]
+  expect:
+    grounded: [FL-10435]
+    facts: {disability_start_date: "2026-06-04", disability_verified_through: "2026-06-09", injury_date: "2026-06-04"}

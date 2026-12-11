@@ -1,0 +1,8 @@
+name: Georgia HVAC dispatch names the dispatch date
+context:
+  claim: {claim_id: HW-40001, product_line: home_warranty, claimant: Fixture Homeowner, jurisdiction: {state: GA}}
+  obligation: {rule_id: HW-DISPATCH-SLA, rule_version: v1, outcome: priority, dispatch_due: "2026-06-09",
+               needs: [], blockers: [], labels: [priority_dispatch, illustrative]}
+  facts: []
+expect:
+  contains: [HW-40001, HW-DISPATCH-SLA, dispatch due June 9]

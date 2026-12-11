@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvaluateResponse",
+  "type": "object",
+  "required": ["product_line", "workflow", "as_of", "pack", "result", "outcomes", "trace", "rule_versions", "inputs_sha256", "evaluated_at"],
+  "properties": {
+    "product_line": {"type": "string"},
+    "workflow": {"type": "string"},
+    "jurisdiction": {"type": "object", "properties": {"state": {"type": ["string", "null"]}, "county": {"type": ["string", "null"]}, "city": {"type": ["string", "null"]}}},
+    "as_of": {"type": "string", "format": "date"},
+    "pack": {
+      "type": "object",
+      "required": ["product_line", "pack_version", "sha256"],
+      "properties": {"product_line": {"type": "string"}, "pack_version": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    },
+    "result": {
+      "description": "The primary rule's outcome and values, plus needs/blockers/labels merged across all evaluated rules.",
+      "type": "object",
+      "required": ["needs", "blockers", "labels"],
+      "properties": {
+        "rule_id": {"type": "string"},
+        "rule_version": {"type": "string"},
+        "outcome": {"type": ["string", "null"]},
+        "needs": {"type": "array", "items": {"type": "string"}},
+        "blockers": {"type": "array", "items": {"type": "string"}},
+        "labels": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "rule_version", "key", "scope", "primary", "outcome", "values", "needs", "blockers", "labels"],
+        "properties": {
+          "rule_id": {"type": "string"},
+          "rule_version": {"type": "string"},
+          "key": {"type": "string"},
+          "title": {"type": "string"},
+          "scope": {"enum": ["product_line", "state", "county", "city"]},
+          "primary": {"type": "boolean"},
+          "outcome": {"type": ["string", "null"]},
+          "values": {"type": "object"},
+          "needs": {"type": "array", "items": {"type": "string"}},
+          "blockers": {"type": "array", "items": {"type": "string"}},
+          "labels": {"type": "array", "items": {"type": "string"}},
+          "citation": {"type": ["object", "null"]}
+        }
+      }
+    },
+    "trace": {
+      "description": "One entry per rule considered: evaluated, overridden (with `by`), or insufficient_inputs.",
+      "type": "array",
+      "items": {"type": "object", "required": ["rule", "key", "scope", "status"]}
+    },
+    "rule_versions": {"type": "array", "items": {"type": "string", "pattern": "^.+@.+$"}},
+    "inputs_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evaluated_at": {"type": "string", "format": "date-time"}
+  }
+}

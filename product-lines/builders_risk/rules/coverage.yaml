@@ -1,0 +1,48 @@
+product_line: builders_risk
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: >
+  Illustrative sample rules for framework testing (not legal guidance). Shows chaining:
+  coverage_recommendation fires only when police_report = yes AND vacancy_exclusion = no.
+rules:
+  - id: BR-R1-POLICE-REPORT
+    key: police_report
+    version: v1
+    title: Theft reported to police
+    workflow: coverage_review
+    when: {"!!": {"var": "police_report_number"}}
+    then: {outcome: "yes"}
+    else: {outcome: "no", needs: [police_report_number]}
+
+  - id: BR-R2-SITE-SECURED
+    key: site_secured
+    version: v1
+    title: Site was fenced and locked
+    workflow: coverage_review
+    when: {"==": [{"var": "site_secured"}, true]}
+    then: {outcome: "yes"}
+    else: {outcome: "no", labels: [protective_safeguards_question]}
+
+  - id: BR-R3-VACANCY
+    key: vacancy_exclusion
+    version: v1
+    title: Site inactive more than 60 days before the loss
+    workflow: coverage_review
+    inputs: {type: object, required: [last_activity_date, loss_date]}
+    when: {">": [{"days_between": [{"var": "last_activity_date"}, {"var": "loss_date"}]}, 60]}
+    then: {outcome: "yes"}
+    else: {outcome: "no"}
+
+  - id: BR-R4-RECOMMENDATION
+    key: coverage_recommendation
+    version: v1
+    title: Recommend proceeding only if reported AND not vacant
+    workflow: coverage_review
+    primary: true
+    depends_on: [police_report, vacancy_exclusion]
+    when:
+      and:
+        - {"rule_outcome": [police_report, "yes"]}
+        - {"rule_outcome": [vacancy_exclusion, "no"]}
+    then: {outcome: proceed_to_adjustment, labels: [illustrative]}
+    else: {outcome: refer_to_coverage_review, labels: [illustrative, coverage_question]}

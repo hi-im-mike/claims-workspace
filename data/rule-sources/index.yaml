@@ -1,0 +1,9 @@
+# Offline snapshots of allowlisted rule sources, keyed by URL. Fictional and illustrative: they exist so
+# the rules studio and its evals run with no network. With RULES_SOURCES_LIVE=true, other URLs on
+# allowlisted hosts are fetched live.
+- url: https://rules-sources.example/fl/oir-2026-07-inspection
+  title: Illustrative OIR bulletin 2026-07, property inspection window (fictional)
+  file: fl-oir-2026-07-inspection.md
+- url: https://rules-sources.example/ga/fulton-county-holidays-2026
+  title: Illustrative Fulton County, GA holiday calendar 2026 (fictional)
+  file: ga-fulton-county-holidays-2026.md

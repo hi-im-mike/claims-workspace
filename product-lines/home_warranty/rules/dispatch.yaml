@@ -1,0 +1,28 @@
+product_line: home_warranty
+pack_version: "2026.06.1"
+effective_from: 2026-01-01
+description: Illustrative sample rules for framework testing (not legal or contract guidance).
+rules:
+  - id: HW-DISPATCH-SLA
+    key: dispatch_sla
+    version: v1
+    title: Dispatch a contractor within 2 business days
+    workflow: dispatch
+    primary: true
+    then:
+      outcome_from: branch
+      labels: [illustrative]
+      calc:
+        name: days_after
+        args: {base: {var: notice_date}, days: 2, business_days: true, state: {var: jurisdiction.state}, label: dispatch_due}
+
+  - id: HW-DISPATCH-GA-HVAC
+    key: dispatch_sla
+    version: v1
+    title: Georgia HVAC outages get priority dispatch (extends default)
+    workflow: dispatch
+    scope: {state: GA}
+    mode: extend
+    when: {"==": [{"var": "system"}, hvac]}
+    then: {outcome: priority, labels: [priority_dispatch, illustrative]}
+    else: {outcome: standard}

@@ -1,0 +1,8 @@
+name: Florida, employer report only (no work-status evidence yet)
+claim: {claim_id: FL-10435, jurisdiction: {state: FL, county: Orange, city: Orlando}, loss_date: 2026-06-04, notice_date: 2026-06-04}
+documents: [payroll]
+facts: []
+expect:
+  inputs: {notice_date: "2026-06-04", employer_payroll_on_file: true}
+  missing: [disability_start_date, disability_verified_through]
+  provisional: false

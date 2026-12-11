@@ -1,0 +1,17 @@
+# Expected: /packs/validate returns 422 and the detail mentions "cycle".
+product_line: test_line
+pack_version: "0.0.1"
+effective_from: 2026-01-01
+rules:
+  - id: A
+    key: a
+    version: v1
+    when: {"rule_outcome": [b, "yes"]}
+  - id: B
+    key: b
+    version: v1
+    depends_on: [c]
+  - id: C
+    key: c
+    version: v1
+    when: {"rule_outcome": [a, "no"]}

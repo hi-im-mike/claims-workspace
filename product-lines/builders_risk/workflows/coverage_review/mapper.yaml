@@ -1,0 +1,21 @@
+id: builders_risk.coverage_review
+version: 1
+rule_pack: builders_risk
+inputs:
+  loss_date:
+    first_of:
+      - {from: legacy, field: loss_date}
+      - {from: fact, name: loss_date}
+    required: true
+  police_report_number:
+    from: fact
+    name: police_report_number
+  site_secured:
+    from: fact
+    name: site_secured
+  last_activity_date:
+    from: fact
+    name: last_activity_date
+    required: true
+conflicts:
+  - {legacy: loss_date, fact: loss_date}

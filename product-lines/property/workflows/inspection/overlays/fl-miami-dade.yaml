@@ -1,0 +1,5 @@
+applies_to: {state: FL, county: Miami-Dade}
+widget:
+  params:
+    jurisdiction_note: Miami-Dade requires wind mitigation documentation for wind losses
+    show_wind_mitigation: true

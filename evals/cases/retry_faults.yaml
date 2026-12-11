@@ -1,0 +1,27 @@
+# Transient legacy faults injected just before the clinic note arrives. Reads retry with backoff and
+# consumers requeue, so the outcome must equal the clean continuous replay and nothing may dead-letter.
+# Faults are taken by whichever worker reads legacy next (change feed, indexer, extractor, orchestrator).
+
+- id: soft_errors_in_200_bodies
+  claim: FL-10428
+  steps: [{fault: {mode: error200, count: 2}}, {scenario: continuous}]
+  expect: &continuous
+    obligation: {branch: immediate_continuous, first_payment_due: "2026-06-15", blockers: [employer_payroll_pending]}
+    facts: {disability_start_date: "2026-06-01", disability_verified_through: "2026-06-09"}
+    dead_letters: 0
+
+- id: malformed_payload
+  claim: FL-10428
+  steps: [{fault: {mode: malformed, count: 1}}, {scenario: continuous}]
+  expect: *continuous
+
+- id: slow_read_past_the_client_timeout
+  claim: FL-10428
+  steps: [{fault: {mode: slow, count: 1}}, {scenario: continuous}]
+  expect: *continuous
+
+- id: mixed_faults
+  claim: FL-10428
+  steps: [{fault: {mode: error200, count: 1}}, {fault: {mode: malformed, count: 1}}, {fault: {mode: slow, count: 1}},
+          {scenario: continuous}]
+  expect: *continuous

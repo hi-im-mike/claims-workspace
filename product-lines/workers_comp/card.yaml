@@ -1,0 +1,14 @@
+id: workers_comp
+name: Workers' Compensation
+tagline: Lost-time claims and statutory payment clocks
+accent: "#006e61"
+status: live
+default_workflow: first_payment
+workflows: [first_payment]
+intake_keywords: [work status, injury, injured, clinic, off work, workers comp, workers' compensation, employer report, wage statement, return to work]
+rule_packs: [fl-first-payment]
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}
