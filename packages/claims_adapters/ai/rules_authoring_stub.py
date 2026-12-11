@@ -43,13 +43,14 @@ def _version_key(v: str) -> tuple:
 def _next_pack_version(ctx: dict[str, Any], eff: date) -> str:
     published = ctx.get("published_versions") or [ctx["pack"]["pack_version"]]
     top = max(published, key=_version_key)
-    candidate = f"{eff.year}.{eff.month:02d}.0"
-    if _version_key(candidate) <= _version_key(top):
-        candidate = top
-    while candidate in published:
-        head, _, n = candidate.rpartition(".")
-        candidate = f"{head}.{int(n) + 1}" if n.isdigit() else f"{candidate}.1"
-    return candidate
+    year, month, n = eff.year, eff.month, 0
+    while True:
+        candidate = f"{year}.{month:02d}.{n}"
+        if candidate not in published and _version_key(candidate) > _version_key(top):
+            return candidate
+        if _version_key(f"{year}.{month:02d}.999") <= _version_key(top):
+            year, month = _version_key(top)[:2]
+        n += 1
 
 
 def _bump(version: str) -> str:

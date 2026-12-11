@@ -104,13 +104,15 @@ def test_draft_to_signed_publish_and_rollback():
     assert events[0]["event_type"] == "rule_pack.published" and events[0]["published"]
     assert events[0]["payload"]["changeset_id"] == cs["changeset_id"]
 
+    year, month, n = version.split(".")[:3]
+    rollback_version = f"{year}.{month}.{int(n) + 1}"
     rollback = ok(api("POST", "/rollback", "pnguyen", json={
-        "product_line": "property", "to_version": latest["pack_version"], "pack_version": f"{version}.1",
+        "product_line": "property", "to_version": latest["pack_version"], "pack_version": rollback_version,
         "effective_from": (effective + timedelta(days=1)).isoformat()}))
     assert rollback["status"] == "awaiting_approval", rollback["gate"]["findings"]
     approve_and_publish(rollback)
     after = effective + timedelta(days=1)
-    assert inspection_due(after) == (f"{version}.1", (after + timedelta(days=14)).isoformat())
+    assert inspection_due(after) == (rollback_version, (after + timedelta(days=14)).isoformat())
     assert inspection_due(effective)[0] == version
 
 
