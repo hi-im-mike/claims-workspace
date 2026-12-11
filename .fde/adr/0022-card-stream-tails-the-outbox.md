@@ -3,8 +3,8 @@
 **Engagement:** Claims Workbench — Florida first-payment pilot
 **Author:** FDE
 **Date:** 2026-12-11
-**Status:** proposed
-**Deciders:** pending — repo owner
+**Status:** accepted
+**Deciders:** repo owner, 2026-12-11
 **Consulted:** —
 **Source revision:** claims-workspace@b84e994
 **Confidence:** Built and tested in the UI milestone (`services/workbench_api/routes/cards.py`, `claims_core/card_view.py`, `evals/test_card_view.py`). Load beyond the pilot's handful of open cards per user is untested.
