@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "Ceiling": {
+      "additionalProperties": false,
+      "properties": {
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "security_policy": {
+          "$ref": "#/$defs/SecurityPolicy"
+        }
+      },
+      "title": "Ceiling",
+      "type": "object"
+    },
+    "SecurityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "connectDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Connectdomains",
+          "type": "array"
+        },
+        "resourceDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resourcedomains",
+          "type": "array"
+        },
+        "frameDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Framedomains",
+          "type": "array"
+        },
+        "baseUriDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Baseuridomains",
+          "type": "array"
+        }
+      },
+      "title": "SecurityPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "tagline": {
+      "default": "",
+      "title": "Tagline",
+      "type": "string"
+    },
+    "accent": {
+      "default": "#006e61",
+      "title": "Accent",
+      "type": "string"
+    },
+    "status": {
+      "default": "scaffold",
+      "enum": [
+        "live",
+        "pilot",
+        "scaffold"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "default_workflow": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Default Workflow"
+    },
+    "workflows": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Workflows",
+      "type": "array"
+    },
+    "intake_keywords": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Intake Keywords",
+      "type": "array"
+    },
+    "rule_packs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rule Packs",
+      "type": "array"
+    },
+    "ceiling": {
+      "$ref": "#/$defs/Ceiling"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "workflows"
+  ],
+  "title": "ProductLine",
+  "type": "object"
+}

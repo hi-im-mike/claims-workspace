@@ -1,0 +1,10 @@
+name: Continuous branch names the due date, rule and payroll blocker
+context:
+  claim: {claim_id: FL-10428, product_line: workers_comp, claimant: Fixture Claimant, jurisdiction: {state: FL}, loss_date: "2026-06-01"}
+  obligation: {rule_id: "FL-440.20(2)(a)", rule_version: v1, branch: immediate_continuous, first_payment_due: "2026-06-15",
+               blockers: [employer_payroll_pending], needs: [], labels: []}
+  facts:
+    - {name: disability_start_date, value: "2026-06-01", document_id: DOC-10428-002, page: 1}
+expect:
+  contains: [June 15, "FL-440.20(2)(a)", "DOC-10428-002, page 1", payroll is outstanding]
+  not_contains: [compliance to confirm]

@@ -1,0 +1,461 @@
+{
+  "$defs": {
+    "Audience": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "view": {
+          "default": "full",
+          "enum": [
+            "full",
+            "summary"
+          ],
+          "title": "View",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "actions": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actions"
+        }
+      },
+      "title": "Audience",
+      "type": "object"
+    },
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "max_model_calls": {
+          "default": 12,
+          "title": "Max Model Calls",
+          "type": "integer"
+        },
+        "max_tokens": {
+          "default": 80000,
+          "title": "Max Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "FactSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "default": "string",
+          "enum": [
+            "string",
+            "date",
+            "boolean",
+            "number"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "FactSpec",
+      "type": "object"
+    },
+    "Jurisdiction": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "county": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "County"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        }
+      },
+      "title": "Jurisdiction",
+      "type": "object"
+    },
+    "RulesRef": {
+      "additionalProperties": false,
+      "properties": {
+        "pack": {
+          "title": "Pack",
+          "type": "string"
+        },
+        "version": {
+          "default": "published",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pack"
+      ],
+      "title": "RulesRef",
+      "type": "object"
+    },
+    "SecurityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "connectDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Connectdomains",
+          "type": "array"
+        },
+        "resourceDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resourcedomains",
+          "type": "array"
+        },
+        "frameDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Framedomains",
+          "type": "array"
+        },
+        "baseUriDomains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Baseuridomains",
+          "type": "array"
+        }
+      },
+      "title": "SecurityPolicy",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "agent",
+          "enum": [
+            "agent",
+            "code"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "skill": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skill"
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "enum": [
+                "small",
+                "medium",
+                "large"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tier"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Widget": {
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "title": "Template",
+          "type": "string"
+        },
+        "view_schema": {
+          "title": "View Schema",
+          "type": "string"
+        },
+        "params": {
+          "title": "Params",
+          "type": "object"
+        },
+        "layout": {
+          "default": "list",
+          "enum": [
+            "hero",
+            "article",
+            "form",
+            "list"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "display_modes": {
+          "items": {
+            "enum": [
+              "inline",
+              "fullscreen"
+            ],
+            "type": "string"
+          },
+          "title": "Display Modes",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "primary_actions": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Primary Actions",
+          "type": "object"
+        },
+        "confirm": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Confirm",
+          "type": "array"
+        },
+        "action_roles": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Action Roles",
+          "type": "object"
+        },
+        "security_policy": {
+          "$ref": "#/$defs/SecurityPolicy"
+        },
+        "audiences": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Audience"
+          },
+          "propertyNames": {
+            "enum": [
+              "workbench",
+              "teams"
+            ]
+          },
+          "title": "Audiences",
+          "type": "object"
+        }
+      },
+      "required": [
+        "template",
+        "view_schema"
+      ],
+      "title": "Widget",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "product_line": {
+      "title": "Product Line",
+      "type": "string"
+    },
+    "workflow": {
+      "title": "Workflow",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "applies_to": {
+      "$ref": "#/$defs/Jurisdiction"
+    },
+    "mapper": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mapper"
+    },
+    "rules": {
+      "$ref": "#/$defs/RulesRef"
+    },
+    "prompt": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prompt"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/FactSpec"
+      },
+      "title": "Facts",
+      "type": "array"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "checkpoints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Checkpoints",
+      "type": "array"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "roles": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Roles",
+      "type": "array"
+    },
+    "widget": {
+      "$ref": "#/$defs/Widget"
+    }
+  },
+  "required": [
+    "id",
+    "product_line",
+    "workflow",
+    "name",
+    "rules",
+    "steps",
+    "widget"
+  ],
+  "title": "WorkflowCard",
+  "type": "object"
+}

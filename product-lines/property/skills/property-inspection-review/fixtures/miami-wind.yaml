@@ -1,0 +1,8 @@
+name: Miami wind loss names the inspection date and outstanding documents
+context:
+  claim: {claim_id: PR-20001, product_line: property, claimant: Fixture Insured, jurisdiction: {state: FL, county: Miami-Dade, city: Miami}}
+  obligation: {rule_id: PROP-INSPECT-MIAMI, rule_version: v1, outcome: documentation_required, inspection_due: "2026-06-13",
+               needs: [building_permit_history, wind_mitigation_report], blockers: [], labels: [illustrative]}
+  facts: []
+expect:
+  contains: [PR-20001, PROP-INSPECT-MIAMI, inspection due June 13, building permit history, wind mitigation report]

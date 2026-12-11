@@ -1,0 +1,9 @@
+# Expected: /packs/validate returns 422 and the detail mentions "unknown rule keys".
+product_line: test_line
+pack_version: "0.0.2"
+effective_from: 2026-01-01
+rules:
+  - id: A
+    key: a
+    version: v1
+    when: {"and": [{"rule_outcome": [r1, "yes"]}, {"rule_outcome": [r3, "no"]}]}

@@ -1,0 +1,12 @@
+name: Workers' comp clinic note, off work continuously
+card: workers_comp.first_payment
+pages:
+  - document_id: DOC-FX-WC
+    text: |
+      WORK STATUS REPORT
+      Date of visit: June 9, 2026
+      Work status: Off work
+      The patient has been off work continuously since the date of injury, June 1, 2026.
+expect:
+  facts: {disability_start_date: "2026-06-01", disability_continuous: true, off_work: true, disability_verified_through: "2026-06-09"}
+  flags: []

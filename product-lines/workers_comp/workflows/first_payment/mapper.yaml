@@ -1,0 +1,33 @@
+id: workers_comp.first_payment
+version: 1
+rule_pack: workers_comp
+inputs:
+  notice_date:
+    first_of:
+      - {from: legacy, field: notice_date}
+      - {from: fact, name: notice_date}
+    required: true
+  injury_date:
+    first_of:
+      - {from: legacy, field: loss_date}
+      - {from: fact, name: injury_date}
+  disability_start_date:
+    from: fact
+    name: disability_start_date
+    required: true
+  disability_continuous:
+    from: fact
+    name: disability_continuous
+    default: false
+  disability_verified_through:
+    from: fact
+    name: disability_verified_through
+    required: true
+  employer_payroll_on_file:
+    any_of:
+      - {from: document_type, type: payroll}
+      - {from: fact, name: employer_payroll_on_file}
+    default: false
+conflicts:
+  - {legacy: notice_date, fact: notice_date}
+  - {legacy: loss_date, fact: injury_date}

@@ -1,0 +1,9 @@
+name: Rising water in Houston; proof of loss 60 days after the date of loss
+claim: {claim_id: FD-50001, jurisdiction: {state: TX, county: Harris, city: Houston}, loss_date: 2026-05-30, notice_date: 2026-06-01}
+facts:
+  - {name: loss_date, value: "2026-05-30"}
+expect:
+  inputs: {loss_date: "2026-05-30", notice_date: "2026-06-01"}
+  missing: []
+  provisional: false
+  result: {rule_id: FLD-PROOF-OF-LOSS, proof_of_loss_due: "2026-07-29", labels: [compliance_to_confirm]}

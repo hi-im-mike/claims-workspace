@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "draft_note output",
+  "type": "object",
+  "required": ["draft"],
+  "properties": {
+    "draft": {"type": "string", "minLength": 1, "maxLength": 1200}
+  }
+}

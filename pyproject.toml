@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claims-platform"
+version = "0.1.0"
+description = "Strangler-fig claims workspace: adapters, workflow state, workers and intake around a legacy claims system."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn[standard]==0.34.0",
+  "pydantic==2.10.4",
+  "pydantic-settings==2.7.1",
+  "sqlalchemy==2.0.36",
+  "psycopg[binary]==3.2.3",
+  "alembic==1.14.0",
+  "pgvector==0.3.6",
+  "pika==1.3.2",
+  "httpx==0.28.1",
+  "pyyaml==6.0.2",
+  "pyjwt==2.10.1",
+  "msal==1.31.1",
+  "reportlab==4.2.5",
+  "pytesseract==0.3.13",
+  "pdf2image==1.17.0",
+  "pypdf==5.1.0",
+  "pillow==11.0.0",
+  "mcp==1.2.0",
+  "python-multipart==0.0.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4", "respx==0.22.0", "jsonschema==4.23.0"]
+
+[tool.setuptools.packages.find]
+where = ["packages", "services"]
+include = [
+  "claims_core*",
+  "claims_adapters*",
+  "workbench_api*",
+  "legacy_sim*",
+  "intake_gateway*",
+  "workers*",
+  "warehouse_etl*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["stack: requires the running docker compose stack"]

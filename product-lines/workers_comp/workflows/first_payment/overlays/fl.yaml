@@ -1,0 +1,6 @@
+applies_to: {state: FL}
+description: Florida first installment under Fla. Stat. § 440.20(2)(a), with the § 440.12(1) waiting week.
+widget:
+  params:
+    statute: "Fla. Stat. § 440.20(2)(a)"
+    show_waiting_week: true

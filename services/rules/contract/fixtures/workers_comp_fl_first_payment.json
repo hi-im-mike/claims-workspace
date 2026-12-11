@@ -1,0 +1,117 @@
+[
+  {
+    "name": "fl_continuous_due_jun15",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL", "county": "Hillsborough", "city": "Tampa"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-09",
+      "facts": {
+        "notice_date": "2026-06-01", "injury_date": "2026-06-01", "disability_start_date": "2026-06-01",
+        "disability_continuous": true, "disability_verified_through": "2026-06-09", "employer_payroll_on_file": false
+      }
+    },
+    "expected": {
+      "result": {
+        "rule_id": "FL-440.20(2)(a)", "rule_version": "v1", "outcome": "immediate_continuous",
+        "branch": "immediate_continuous", "first_payment_due": "2026-06-15",
+        "blockers": ["employer_payroll_pending"], "needs": []
+      },
+      "outcomes": {"waiting_week": "not_yet", "employer_payroll": "pending"},
+      "rule_versions_include": ["FL-440.20(2)(a)@v1", "FL-440.12(1)@v1"],
+      "rule_versions_exclude": ["WC-FIRST-PAYMENT-MANUAL@v1"]
+    }
+  },
+  {
+    "name": "fl_delayed_as_of_jun9_requests_evidence",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL", "county": "Hillsborough", "city": "Tampa"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-09",
+      "facts": {
+        "notice_date": "2026-06-01", "injury_date": "2026-06-01", "disability_start_date": "2026-06-05",
+        "disability_continuous": true, "disability_verified_through": "2026-06-09", "employer_payroll_on_file": false
+      }
+    },
+    "expected": {
+      "result": {
+        "branch": "delayed", "first_payment_due": null, "needs": ["disability_through_2026-06-12"],
+        "labels": ["compliance_to_confirm"]
+      }
+    }
+  },
+  {
+    "name": "fl_delayed_as_of_jun12_due_jun18",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL", "county": "Hillsborough", "city": "Tampa"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-12",
+      "facts": {
+        "notice_date": "2026-06-01", "injury_date": "2026-06-01", "disability_start_date": "2026-06-05",
+        "disability_continuous": true, "disability_verified_through": "2026-06-12", "employer_payroll_on_file": true
+      }
+    },
+    "expected": {
+      "result": {
+        "branch": "delayed", "first_payment_due": "2026-06-18", "needs": [], "blockers": [],
+        "labels": ["compliance_to_confirm"]
+      }
+    }
+  },
+  {
+    "name": "fl_verified_date_cannot_exceed_as_of",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-09",
+      "facts": {
+        "notice_date": "2026-06-01", "injury_date": "2026-06-01", "disability_start_date": "2026-06-05",
+        "disability_continuous": true, "disability_verified_through": "2026-06-30"
+      }
+    },
+    "expected": {"result": {"first_payment_due": null, "needs": ["disability_through_2026-06-12"]}}
+  },
+  {
+    "name": "fl_missing_onset_asks_for_it",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-01", "injury_date": "2026-06-01", "employer_payroll_on_file": true}
+    },
+    "expected": {"result": {"branch": "insufficient_evidence", "first_payment_due": null, "needs": ["disability_start_date"]}}
+  },
+  {
+    "name": "fl_waiting_week_payable_after_day_21",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "FL"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-22",
+      "facts": {
+        "notice_date": "2026-06-01", "injury_date": "2026-06-01", "disability_start_date": "2026-06-01",
+        "disability_continuous": true, "disability_verified_through": "2026-06-22", "employer_payroll_on_file": true
+      }
+    },
+    "expected": {"outcomes": {"waiting_week": {"outcome": "payable"}}}
+  },
+  {
+    "name": "ga_has_no_state_pack_and_routes_to_manual_review",
+    "request": {
+      "product_line": "workers_comp",
+      "jurisdiction": {"state": "GA", "county": "Chatham", "city": "Savannah"},
+      "workflow": "first_payment",
+      "as_of": "2026-06-09",
+      "facts": {"notice_date": "2026-06-05", "employer_payroll_on_file": false}
+    },
+    "expected": {
+      "result": {"rule_id": "WC-FIRST-PAYMENT-MANUAL", "outcome": "manual_review"},
+      "outcomes": {"waiting_week": null},
+      "rule_versions_exclude": ["FL-440.20(2)(a)@v1"]
+    }
+  }
+]

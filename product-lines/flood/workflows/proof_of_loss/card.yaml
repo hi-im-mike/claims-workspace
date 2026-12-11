@@ -1,0 +1,45 @@
+id: flood.proof_of_loss
+product_line: flood
+workflow: proof_of_loss
+name: Proof of loss
+description: Confirm the date of loss and track the proof-of-loss window.
+mapper: flood.proof_of_loss@1
+rules: {pack: flood, version: published}
+prompt: draft_note@1
+facts:
+  - {name: loss_date, type: date, label: Date of loss, description: Date flood water entered the building}
+  - {name: loss_cause, type: string, label: Cause of loss, description: "Peril that caused the damage, expected to be flood"}
+steps:
+  - {id: extract_facts, skill: evidence-citation@1, tier: medium, prompt: extract_facts@1,
+     tools: [list_documents, search_claim_evidence]}
+  - {id: validate_citations, kind: code}
+  - {id: map_facts, kind: code}
+  - {id: calculate_obligation, kind: code}
+  - {id: draft_note, skill: flood-proof-of-loss-review@1, tier: medium, prompt: draft_note@1,
+     tools: [get_claim, get_obligations]}
+checkpoints: [fact_review, note_approval]
+budget: {max_model_calls: 8, max_tokens: 60000}
+roles: [adjuster, supervisor]
+widget:
+  template: _shared/widgets/review/widget.html
+  view_schema: _shared/widgets/review/view.schema.json
+  params:
+    title: Proof of loss
+    obligation_label: Proof of loss due
+  layout: list
+  display_modes: [inline, fullscreen]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  primary_actions:
+    inline: [review.approve_note, card.expand]
+    fullscreen: [review.approve_note, review.request_evidence]
+  confirm: [review.approve_note]
+  action_roles:
+    review.approve_note: [adjuster, supervisor]
+    review.confirm_fact: [adjuster, supervisor]
+    review.edit_fact: [adjuster, supervisor]
+    review.request_evidence: [adjuster, supervisor]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}
+  audiences:
+    workbench: {view: full, roles: [adjuster, supervisor, department_head, compliance]}
+    teams: {enabled: false, view: summary, roles: [adjuster, supervisor], actions: [card.get_view, card.open_in_workbench]}

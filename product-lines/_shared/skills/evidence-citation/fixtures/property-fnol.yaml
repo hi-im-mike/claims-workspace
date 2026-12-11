@@ -1,0 +1,11 @@
+name: Property first notice of loss with a wind cause
+card: property.inspection
+pages:
+  - document_id: DOC-FX-PR
+    text: |
+      PROPERTY FIRST NOTICE OF LOSS
+      Date of loss: June 2, 2026
+      Cause: Wind damage to roof with water intrusion into two bedrooms.
+expect:
+  facts: {loss_date: "2026-06-02", loss_cause: wind}
+  flags: []

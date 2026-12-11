@@ -1,0 +1,14 @@
+id: home_warranty
+name: Home Warranty
+tagline: Covered-system failures and contractor dispatch service levels
+accent: "#5c2e91"
+status: pilot
+default_workflow: dispatch
+workflows: [dispatch]
+intake_keywords: [home warranty, service request, hvac, air conditioning, furnace, compressor, plumbing, water heater, appliance, electrical panel, dispatch]
+rule_packs: [dispatch]
+ceiling:
+  tools: [get_claim, list_documents, search_claim_evidence, get_obligations]
+  actions: [card.get_view, card.expand, card.open_in_workbench, card.open_document, review.confirm_fact,
+            review.edit_fact, review.request_evidence, review.approve_note]
+  security_policy: {connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: []}
