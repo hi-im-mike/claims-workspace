@@ -147,18 +147,25 @@ def test_transient_legacy_faults(case, stack, capabilities):
     assert stack.legacy.get("/admin/state").json()["faults"] == [], "an injected fault was never exercised"
 
 
-@requires("review_api", "writeback")
-def test_writeback_timeout_after_commit_writes_exactly_one_note(stack):
-    """Activated by review-writeback: it registers an `approve` replay step (claim_id -> review)."""
-    if "approve" not in replay.STEPS:
-        pytest.skip("no `approve` replay step registered yet")
+@requires("review_api", "writeback", "identity")
+def test_writeback_timeout_after_commit_writes_exactly_one_note(stack, capabilities):
+    """The legacy note commits, then the call times out: reconciliation finds it, so no second note."""
+    capabilities.ensure("card:workers_comp.first_payment", "demo_admin")
     stack.reset()
     stack.scenario("continuous")
     stack.fault("timeout_after_commit")
-    replay.STEPS["approve"](stack, CLAIM)
+    operation_id = replay.approve(stack, CLAIM)["operation_id"]
+
+    deadline, writeback = time.monotonic() + 120, None
+    while time.monotonic() < deadline:
+        writeback = stack.claim_state(CLAIM)["writeback"]
+        if writeback and writeback["status"] in ("appended", "failed", "cancelled"):
+            break
+        time.sleep(1)
+    assert writeback and writeback["status"] == "appended", writeback
+    assert writeback["reconciled"] is True and writeback["attempts"] >= 2, writeback
+    notes = stack.legacy.get("/api/v2/notes/search", params={"claim": CLAIM, "ext_ref": operation_id}).json()["data"]
+    assert len(notes) == 1, notes
+    assert stack.legacy.get("/admin/state").json()["faults"] == [], "timeout_after_commit was never exercised"
     stack.settle()
-    notes = [n for n in stack.legacy.get(f"/api/v2/claims/{CLAIM}/notes").json()["data"] if n["EXT_REF"]]
-    by_ref: dict[str, int] = {}
-    for note in notes:
-        by_ref[note["EXT_REF"]] = by_ref.get(note["EXT_REF"], 0) + 1
-    assert by_ref and all(n == 1 for n in by_ref.values()), by_ref
+    assert sum(stack.dead_letters().values()) == 0

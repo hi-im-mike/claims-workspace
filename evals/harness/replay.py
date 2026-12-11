@@ -19,6 +19,8 @@ A checker whose capability is missing is reported as skipped for that case; the 
 from __future__ import annotations
 
 import json
+import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -127,6 +129,50 @@ def _clock(stack: Stack, as_of: str) -> None:
 @step("fault")
 def _fault(stack: Stack, spec: dict[str, Any]) -> None:
     stack.fault(spec["mode"], int(spec.get("count", 1)))
+
+
+def _open_checkpoint(state: dict[str, Any], kind: str) -> dict[str, Any] | None:
+    return next((cp for cp in state.get("checkpoints") or [] if cp["kind"] == kind and cp["status"] == "open"), None)
+
+
+def approve(stack: Stack, claim_id: str, attempts: int = 5) -> dict[str, Any]:
+    """As the owning adjuster: confirm the facts the run asks about, then approve the current draft.
+
+    Uses the review API only (needs the review_api and identity capabilities). Returns the approval body,
+    which carries the write-back operation_id.
+    """
+    owner = stack.owner_persona(claim_id)
+    last: Any = None
+    for _ in range(attempts):
+        stack.settle()
+        state = stack.claim_state(claim_id)
+        fact_review = _open_checkpoint(state, "fact_review")
+        if fact_review:
+            for fact_id in fact_review["payload_ref"].get("fact_ids", []):
+                confirmed = stack.as_persona("POST", f"/api/claims/{claim_id}/facts/{fact_id}/confirm", owner,
+                                             json={"action_id": f"eval-{uuid.uuid4().hex}"})
+                if confirmed.status_code not in (200, 409):
+                    raise AssertionError(f"confirm {fact_id}: {confirmed.status_code} {confirmed.text}")
+            continue
+        review = state["review"]
+        if not review or not _open_checkpoint(state, "note_approval"):
+            last = {"run": state.get("run"), "checkpoints": state.get("checkpoints")}
+            time.sleep(1)
+            continue
+        response = stack.as_persona("POST", f"/api/claims/{claim_id}/review/approve", owner, json={
+            "action_id": f"eval-{uuid.uuid4().hex}", "review_id": review["review_id"],
+            "draft_sha256": review["draft_sha256"], "claim_version": review["claim_version"]})
+        if response.status_code == 200:
+            return response.json()
+        last = response.json()
+        if response.status_code != 409:
+            break
+    raise AssertionError(f"could not approve {claim_id}: {last}")
+
+
+@step("approve")
+def _approve(stack: Stack, claim_id: str) -> None:
+    approve(stack, claim_id)
 
 
 # ---- checkers ---------------------------------------------------------------------------------

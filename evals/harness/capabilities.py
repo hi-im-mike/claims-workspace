@@ -30,7 +30,7 @@ def probe(name: str) -> Callable[[Probe], Probe]:
 
 
 def _paths(stack: Stack, *needles: str) -> bool:
-    return any(all(n in p for n in needles) for p in stack.api_paths)
+    return stack.has_path(*needles)
 
 
 @probe("demo_admin")
@@ -46,7 +46,7 @@ def _offline(stack: Stack) -> bool:
 @probe("review_api")
 def _review_api(stack: Stack) -> bool:
     """Review-writeback milestone: approve and confirm-fact endpoints on the claim/review API."""
-    return _paths(stack, "/approve") and _paths(stack, "confirm")
+    return stack.has_review_api
 
 
 @probe("writeback")
@@ -56,7 +56,8 @@ def _writeback(stack: Stack) -> bool:
 
 @probe("identity")
 def _identity(stack: Stack) -> bool:
-    return _paths(stack, "/api/auth/")
+    """Identity milestone with the dev provider: persona sessions from /api/auth/dev/login."""
+    return stack.has_identity
 
 
 @probe("card_view")

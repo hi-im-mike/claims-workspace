@@ -1,7 +1,8 @@
 """Client for the running compose stack: demo controls, state reads and a precise "pipeline settled" wait.
 
-Every read of workflow state goes through `claim_state`, so when the authorized claim API replaces the
-demo-only `/api/admin/claims/{id}/workflow-state` route, only that method changes.
+Every read of workflow state goes through `claim_state`. With the authorized claim API and dev identity
+present it reads `GET /api/claims/{id}` as a dev persona (compliance by default: it can read every client
+and its reads are audited). Without them it falls back to the demo-only admin workflow-state route.
 """
 from __future__ import annotations
 
@@ -22,6 +23,8 @@ RULES = os.environ.get("RULES_BASE_URL", "http://rules:8002")
 LEGACY = os.environ.get("LEGACY_BASE_URL", "http://legacy-sim:8001")
 SETTLE_TIMEOUT = float(os.environ.get("EVALS_SETTLE_TIMEOUT", "180"))
 QUIET_SECONDS = float(os.environ.get("EVALS_QUIET_SECONDS", "2.5"))
+READER = os.environ.get("EVALS_READER_PERSONA", "qharper")
+SESSION_REFRESH_SECONDS = 600
 
 
 class StackError(AssertionError):
@@ -56,6 +59,7 @@ class Stack:
         self.api = httpx.Client(base_url=api, timeout=30)
         self.rules = httpx.Client(base_url=rules, timeout=30)
         self.legacy = httpx.Client(base_url=legacy, timeout=30)
+        self._sessions: dict[str, tuple[float, str]] = {}
 
     # ---- reachability -------------------------------------------------------------------------
     def wait_ready(self, timeout: float = 120) -> dict[str, Any]:
@@ -82,6 +86,44 @@ class Stack:
     @cached_property
     def api_paths(self) -> set[str]:
         return set(self.api.get("/openapi.json").json().get("paths", {}))
+
+    def has_path(self, *needles: str) -> bool:
+        return any(all(n in p for n in needles) for p in self.api_paths)
+
+    @property
+    def has_review_api(self) -> bool:
+        return "/api/claims/{claim_id}" in self.api_paths and self.has_path("/approve") and self.has_path("confirm")
+
+    @property
+    def has_identity(self) -> bool:
+        return "/api/auth/dev/login" in self.api_paths
+
+    # ---- dev-persona sessions -------------------------------------------------------------------
+    def headers(self, subject: str = READER) -> dict[str, str]:
+        issued, token = self._sessions.get(subject, (0.0, ""))
+        if time.monotonic() - issued > SESSION_REFRESH_SECONDS:
+            token = self._post("/api/auth/dev/login", {"subject": subject})["token"]
+            self._sessions[subject] = (time.monotonic(), token)
+        return {"Authorization": f"Bearer {token}"}
+
+    def as_persona(self, method: str, path: str, subject: str = READER, **kwargs: Any) -> httpx.Response:
+        response = self.api.request(method, path, headers=self.headers(subject), **kwargs)
+        if response.status_code == 401:
+            self._sessions.pop(subject, None)
+            response = self.api.request(method, path, headers=self.headers(subject), **kwargs)
+        return response
+
+    @cached_property
+    def personas(self) -> list[dict[str, Any]]:
+        return self.api.get("/api/auth/providers").json().get("personas", [])
+
+    def owner_persona(self, claim_id: str) -> str:
+        """The dev persona of the adjuster who currently owns the claim (the only one who may approve)."""
+        adjuster = self.claim_state(claim_id)["claim"]["adjuster"]
+        for persona in self.personas:
+            if persona["name"] == adjuster and persona["role"] == "adjuster":
+                return persona["subject"]
+        raise StackError(f"no dev persona for {claim_id}'s adjuster {adjuster!r}")
 
     # ---- demo controls ------------------------------------------------------------------------
     def _post(self, path: str, json: Any = None) -> dict[str, Any]:
@@ -121,7 +163,10 @@ class Stack:
 
     # ---- state --------------------------------------------------------------------------------
     def claim_state(self, claim_id: str) -> dict[str, Any]:
-        response = self.api.get(f"/api/admin/claims/{claim_id}/workflow-state")
+        if self.has_review_api and self.has_identity:
+            response = self.as_persona("GET", f"/api/claims/{claim_id}")
+        else:
+            response = self.api.get(f"/api/admin/claims/{claim_id}/workflow-state")
         if response.status_code != 200:
             raise StackError(f"workflow state for {claim_id}: {response.status_code} {response.text}")
         return response.json()

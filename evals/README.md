@@ -22,12 +22,14 @@ A known defect is a strict `xfail`: once it's fixed, the case XPASSes and fails 
   `@requires("name")` or list it under `requires:` in a case. Each probe exists already and returns
   false today: `review_api`, `writeback`, `identity`, `card_view`, `web_ui`. So does `card:<line>[.<workflow>]`.
   Once a milestone merges, add it to `EVALS_REQUIRE` in CI so its suites can't silently skip.
-- **Replay steps and checkers** (`harness/replay.py`): register `@replay.step("approve")` or
+- **Replay steps and checkers** (`harness/replay.py`): register `@replay.step("...")` or
   `@replay.checker("card_view", requires="card_view")` from your suite module, then use them in a case file.
-  `test_retry_idempotency.py::test_writeback_timeout_after_commit_writes_exactly_one_note` runs once an
-  `approve` step is registered and the `review_api` and `writeback` capabilities are present.
-- **State reads** go through `Stack.claim_state`. It reads the demo-only workflow-state route today.
-  Point it at the authorized claim API when review-writeback removes that route.
+  The built-in `approve` step does what the owning adjuster would through the review API: it confirms the
+  facts the run asks about, then approves the current draft.
+- **State reads** go through `Stack.claim_state`. When the `review_api` and `identity` capabilities are
+  present, it reads `GET /api/claims/{id}` with a dev-persona session from `/api/auth/dev/login`.
+  The persona is `EVALS_READER_PERSONA`, `qharper` (compliance) by default. When either capability is
+  absent, it falls back to the demo-only admin workflow-state route.
 - **Consumers** are discovered from the `workers` package, so `Stack.settle()` also waits on new
   `IdempotentConsumer`s (for example the write-back worker) without any harness change.
 - **Playwright and axe** for card views and widgets go in `evals/ui/`, marked `@requires("web_ui", "card_view")`.

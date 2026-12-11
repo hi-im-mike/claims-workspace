@@ -41,8 +41,7 @@
       - {id: DOWNSTREAM, key: downstream, version: v1, depends_on: [missing_upstream]}
 
 - name: invalid_input_schema
-  detail: ""
-  xfail: "rules service returns 500: jsonschema.SchemaError from check_schema is not mapped to PackError (rules-authoring owns the fix)"
+  detail: invalid inputs schema
   pack:
     product_line: eval_line
     pack_version: "0.0.1"
