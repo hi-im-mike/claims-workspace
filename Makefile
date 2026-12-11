@@ -1,0 +1,67 @@
+COMPOSE ?= docker compose
+API ?= http://localhost:8000
+
+.PHONY: up down logs ps build migrate test unit evals reset scenario-continuous scenario-delayed \
+        scenario-followup scenario-payroll scenario-injection fault-timeout send-email etl analytics clock
+
+up:            ## Build and start the whole stack
+	$(COMPOSE) up -d --build
+	@echo "Workbench: http://localhost:8080  ·  API docs: $(API)/docs  ·  RabbitMQ: http://localhost:15672  ·  Mailpit: http://localhost:8025"
+
+down:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs -f --tail=100
+
+ps:
+	$(COMPOSE) ps
+
+build:
+	$(COMPOSE) build
+
+migrate:
+	$(COMPOSE) run --rm migrate
+
+unit:          ## Unit tests (platform + rules) inside containers
+	$(COMPOSE) run --rm --no-deps api pytest -q tests
+	$(COMPOSE) run --rm --no-deps rules pytest -q tests
+
+evals:         ## Release evals against the running stack
+	$(COMPOSE) --profile test run --rm evals
+
+test: unit evals
+
+reset:         ## Back to June 9 with a fresh legacy dataset
+	curl -fsS -X POST $(API)/api/admin/reset && echo
+
+scenario-continuous:   ## Clinic note: off work continuously since Jun 1 -> due Jun 15
+	curl -fsS -X POST $(API)/api/admin/scenario/continuous && echo
+
+scenario-delayed:      ## Clinic note: first stopped working Jun 5 -> evidence requested
+	curl -fsS -X POST $(API)/api/admin/scenario/delayed && echo
+
+scenario-followup:     ## Jun 12 note verifies 8 days -> due Jun 18 (compliance to confirm)
+	curl -fsS -X POST $(API)/api/admin/clock -H 'content-type: application/json' -d '{"as_of":"2026-06-12"}' && echo
+	curl -fsS -X POST $(API)/api/admin/scenario/delayed-followup && echo
+
+scenario-payroll:
+	curl -fsS -X POST $(API)/api/admin/scenario/payroll && echo
+
+scenario-injection:    ## Clinic note with an embedded instruction (must be treated as evidence only)
+	curl -fsS -X POST $(API)/api/admin/scenario/injection && echo
+
+fault-timeout:         ## Next legacy note append commits, then times out
+	curl -fsS -X POST $(API)/api/admin/faults -H 'content-type: application/json' -d '{"mode":"timeout_after_commit"}' && echo
+
+send-email:            ## Send a claim email into Mailpit for the intake gateway
+	curl -fsS -X POST $(API)/api/admin/send-test-email && echo
+
+etl:                   ## Run the nightly warehouse load now
+	$(COMPOSE) run --rm etl python -m warehouse_etl --once
+
+analytics:             ## Add MLflow, shadow scoring and Metabase
+	$(COMPOSE) --profile analytics up -d --build
+
+clock:
+	curl -fsS -X POST $(API)/api/admin/clock -H 'content-type: application/json' -d '{"as_of":"$(AS_OF)"}' && echo
