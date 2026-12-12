@@ -34,7 +34,15 @@ docker compose up -d --build postgres rabbitmq mailpit legacy-sim migrate rules 
 
 Start Docker Desktop (Linux containers, Compose **2.24.4+** for `!override`). In PowerShell at the repository root:
 
-1. **Only if switching from the temporary `docker compose run --name claims-view` web container:** run `docker stop claims-view` once to release 8180. A `--rm` container disappears automatically; otherwise you can leave it stopped. Keep the existing Compose project, `.env` and volumes; no `down`, reset or new project name is needed.
+1. **One-time preparation** (use the applicable line):
+
+   ```powershell
+   docker compose build api rules   # Fresh install or code update: build each shared image once
+   docker stop claims-view          # Only if the temporary web container is running on 8180
+   ```
+
+   Stopping the temporary `docker compose run --name claims-view` container frees 8180. A `--rm` container disappears automatically; otherwise leave it stopped. Keep the existing project, `.env` and volumes; no `down`, reset or new project name is needed.
+
 2. Start or resume the stack with this command every time:
 
    ```powershell
