@@ -2,7 +2,7 @@
 
 Connects the AI gateway to real models. Without it, `AI_PROVIDER=offline` runs a deterministic stub that drives the whole workflow.
 
-The app never names a model. It asks for a tier (`small`, `medium`, `large`) and the gateway maps each tier to a deployment name, plus one embeddings deployment. Which model backs each tier, pricing, and a reference Bicep file are in the `foundry-model-tiers` skill on the `cursor/agent-tooling-mcp-d239` branch; this guide only covers wiring.
+The app never names a model. It asks for a tier (`small`, `medium`, `large`) and the gateway maps each tier to a deployment name, plus one embeddings deployment. Which model backs each tier, pricing, the Bicep template and the full deploy runbook (quota checks, roles, smoke tests, cost) are in `.cursor/skills/foundry-model-tiers/README.md`; this guide only covers wiring.
 
 **Status:** `packages/claims_adapters/ai/foundry.py` is implemented but has only been tested against a mocked HTTP endpoint. Treat the first real run as a test.
 

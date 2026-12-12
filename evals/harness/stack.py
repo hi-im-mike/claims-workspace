@@ -25,6 +25,7 @@ SETTLE_TIMEOUT = float(os.environ.get("EVALS_SETTLE_TIMEOUT", "180"))
 QUIET_SECONDS = float(os.environ.get("EVALS_QUIET_SECONDS", "2.5"))
 READER = os.environ.get("EVALS_READER_PERSONA", "qharper")
 SESSION_REFRESH_SECONDS = 600
+ABSENT_QUEUE_GRACE_SECONDS = float(os.environ.get("EVALS_ABSENT_QUEUE_GRACE", "20"))
 
 
 class StackError(AssertionError):
@@ -216,19 +217,25 @@ class Stack:
 
         from claims_core.bus import connect
 
-        deadline, found, absent = time.monotonic() + timeout, {}, set()
+        start = time.monotonic()
+        deadline, grace, found = start + timeout, start + ABSENT_QUEUE_GRACE_SECONDS, {}
         connection = connect(retries=10)
         try:
             channel = connection.channel()
             while True:
-                for name in set(bindings) - set(found) - absent:
+                absent = set()
+                for name in set(bindings) - set(found):
                     try:
                         if channel.queue_declare(name, passive=True).method.consumer_count:
                             found[name] = bindings[name]
                     except pika.exceptions.ChannelClosedByBroker:
-                        absent.add(name)  # no queue: that worker has never started
+                        absent.add(name)
                         channel = connection.channel()
-                if len(found) + len(absent) == len(bindings) or time.monotonic() > deadline:
+                now = time.monotonic()
+                # A worker still retrying its broker connection has no queue yet, so a missing queue only
+                # means "never started" once the grace period is over.
+                if len(found) == len(bindings) or (len(found) + len(absent) == len(bindings) and now > grace) \
+                        or now > deadline:
                     return found
                 time.sleep(1)
         finally:
