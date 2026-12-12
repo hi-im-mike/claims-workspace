@@ -21,6 +21,9 @@ param skuName string = 'DataZoneStandard'
 @description('Disable public network access once private endpoints exist.')
 param publicNetworkAccess string = 'Enabled'
 
+@description('true allows only Entra tokens (FOUNDRY_AUTH=entra). Set false to allow API keys (FOUNDRY_AUTH=key).')
+param disableLocalAuth bool = true
+
 param tiers array = [
   { name: 'tier-small',  model: 'gpt-6-luna',             version: '2026-09-22', capacity: 100 }
   { name: 'tier-medium', model: 'gpt-6.1-terra',          version: '2026-10-26', capacity: 100 }
@@ -37,7 +40,7 @@ resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   properties: {
     customSubDomainName: foundryName
     allowProjectManagement: true
-    disableLocalAuth: true
+    disableLocalAuth: disableLocalAuth
     publicNetworkAccess: publicNetworkAccess
   }
 }
