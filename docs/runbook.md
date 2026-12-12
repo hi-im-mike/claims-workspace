@@ -6,6 +6,8 @@ Ground rules: claim documents are sensitive even when fictional, so don't paste 
 
 ## Start
 
+To leave host port 8080 free for the elf simulator, use [the 8180 setup](#windows-run-alongside-the-elf-simulator) instead.
+
 ```bash
 cp .env.example .env     # optional; only to change defaults
 make up                  # whole stack
@@ -27,6 +29,21 @@ docker compose up -d --build postgres rabbitmq mailpit legacy-sim migrate rules 
 | http://localhost:8025 | Mailpit |
 | http://localhost:8001/admin/state | Legacy simulator state |
 | http://localhost:8002/healthz | Rules engine |
+
+### Windows: run alongside the elf simulator
+
+Start Docker Desktop (Linux containers, Compose **2.24.4+** for `!override`). In PowerShell at the repository root:
+
+1. **Only if switching from the temporary `docker compose run --name claims-view` web container:** run `docker stop claims-view` once to release 8180. A `--rm` container disappears automatically; otherwise you can leave it stopped. Keep the existing Compose project, `.env` and volumes; no `down`, reset or new project name is needed.
+2. Start or resume the stack with this command every time:
+
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.8180.yml up -d --wait
+   ```
+
+3. Open **http://127.0.0.1:8180** (use that exact host) and sign in with a dev persona. Cards load from `http://localhost:8090` and allow the 8180 page to embed them. For optional Entra sign-in, register `http://127.0.0.1:8180/api/auth/entra/callback` as a Web redirect URI; see [Entra setup](integrations/entra.md).
+
+The override replaces the web port and keeps the same databases and other service ports. `docker compose port web 8080` should report `127.0.0.1:8180` (8080 is nginx's **container** port). Plain `docker compose up` or `make up` switches back to host port 8080.
 
 ## Check health
 

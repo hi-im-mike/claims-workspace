@@ -1,0 +1,15 @@
+# Opt in with -f docker-compose.yml -f docker-compose.8180.yml (Compose 2.24.4+).
+services:
+  web:
+    # Replace, don't append to, the default host port. nginx still listens on 8080 inside.
+    ports: !override ["127.0.0.1:8180:8080"]
+
+  api:
+    environment:
+      WORKBENCH_PUBLIC_URL: http://127.0.0.1:8180
+      WIDGET_ORIGIN: http://localhost:8090
+      ENTRA_REDIRECT_URI: http://127.0.0.1:8180/api/auth/entra/callback
+
+  widgets:
+    environment:
+      WIDGET_FRAME_ANCESTORS: http://127.0.0.1:8180
